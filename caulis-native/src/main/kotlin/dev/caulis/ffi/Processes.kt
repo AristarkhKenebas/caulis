@@ -364,6 +364,9 @@ internal class NativeProcess(private val pid: Int, stdin: Fd?, stdout: Fd?, stde
                     if (value and 0x7f == 0) (value shr 8) and 0xff else 128 + (value and 0x7f)
                 }
             }
+            (output as? FdInputStream)?.exited()
+            (error as? FdInputStream)?.exited()
+            input.close()
             exit.complete(code)
         }
     }
@@ -423,6 +426,9 @@ private object NullOutput : OutputStream() {
 // Reading a pipe from the program (its output), through the C library.
 private class FdInputStream(private val fd: Fd) : InputStream() {
     @Volatile private var closed = false
+    @Volatile private var drained: java.io.ByteArrayInputStream? = null
+    private val reading = java.util.concurrent.locks.ReentrantLock()
+    private val shut = java.util.concurrent.atomic.AtomicBoolean()
 
     private fun raw(): Int = if (closed) throw IOException("Stream closed") else try { fd.value } catch (_: IllegalStateException) { throw IOException("Stream closed") }
 
@@ -442,9 +448,45 @@ private class FdInputStream(private val fd: Fd) : InputStream() {
         // platform thread that reads instead (and its carrier goes on with other work).
         if (Thread.currentThread().isVirtual) return offCarrier {
             val chunk = ByteArray(minOf(len, CHUNK))
-            readHere(chunk, 0, chunk.size).also { n -> if (n > 0) System.arraycopy(chunk, 0, b, off, n) }
+            readLocked(chunk, 0, chunk.size).also { n -> if (n > 0) System.arraycopy(chunk, 0, b, off, n) }
         }
-        return readHere(b, off, len)
+        return readLocked(b, off, len)
+    }
+
+    private fun readLocked(b: ByteArray, off: Int, len: Int): Int {
+        reading.lock()
+        try {
+            if (closed) throw IOException("Stream closed")
+            drained?.let { return it.read(b, off, len) }
+            val n = readHere(b, off, len)
+            if (n < 0) finish(ByteArray(0), 0)
+            return n
+        } finally {
+            reading.unlock()
+        }
+    }
+
+    fun exited() {
+        if (!reading.tryLock()) return
+        try {
+            if (closed || drained != null) return
+            val rest = ByteArray(available())
+            var got = 0
+            while (got < rest.size) {
+                val n = readHere(rest, got, rest.size - got)
+                if (n <= 0) break
+                got += n
+            }
+            finish(rest, got)
+        } catch (_: IOException) {
+        } finally {
+            reading.unlock()
+        }
+    }
+
+    private fun finish(rest: ByteArray, size: Int) {
+        drained = java.io.ByteArrayInputStream(rest, 0, size)
+        if (shut.compareAndSet(false, true)) fd.close()
     }
 
     private fun readHere(b: ByteArray, off: Int, len: Int): Int {
@@ -466,18 +508,28 @@ private class FdInputStream(private val fd: Fd) : InputStream() {
         }
     }
 
-    override fun available(): Int = if (closed) 0 else try { Libc.ioctlInt(raw(), FIONREAD) } catch (_: Exception) { 0 }
+    override fun available(): Int = drained?.available() ?: if (closed) 0 else try { Libc.ioctlInt(raw(), FIONREAD) } catch (_: Exception) { 0 }
 
-    override fun close() = synchronized(this) {
-        if (!closed) {
+    override fun close() {
+        val locked = try {
+            reading.tryLock(CLOSE_WAIT_MILLIS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        }
+        try {
             closed = true
-            fd.close()
+            drained = null
+            if (shut.compareAndSet(false, true)) fd.close()
+        } finally {
+            if (locked) reading.unlock()
         }
     }
 
     private companion object {
         const val CHUNK = 65536
         const val FIONREAD = 0x541BL
+        const val CLOSE_WAIT_MILLIS = 50L
     }
 }
 

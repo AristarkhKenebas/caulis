@@ -116,6 +116,26 @@ class ProcessesTest {
     }
 
     @Test
+    fun `pipes are closed once the program has ended, read or not`() {
+        fun open() = java.io.File("/proc/self/fd").list()!!.size
+        val before = open()
+        repeat(20) {
+            val p = Processes.startNatively(ProcessBuilder("sh", "-c", "echo out; echo err >&2"))
+            assertEquals(0, p.waitFor())
+        }
+        repeat(20) {
+            val p = Processes.startNatively(ProcessBuilder("printf", "x"))
+            assertEquals("x", p.inputStream.bufferedReader().readText())
+            assertEquals(0, p.waitFor())
+        }
+        val late = Processes.startNatively(ProcessBuilder("sh", "-c", "printf kept; printf told >&2"))
+        assertEquals(0, late.waitFor())
+        assertEquals("kept", late.inputStream.bufferedReader().readText())
+        assertEquals("told", late.errorStream.bufferedReader().readText())
+        assertTrue(open() <= before + 2, "open descriptors: $before before, ${open()} after")
+    }
+
+    @Test
     fun `available says what is waiting`() {
         val p = Processes.startNatively(ProcessBuilder("printf", "12345"))
         p.waitFor()
