@@ -15,6 +15,9 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 
 ## [Unreleased]
 
+### Fixed
+- A volume or brightness key held down queued a run of `wpctl` (or `brightnessctl`) for each of its 30 repeats a second, one after another, so the level went on changing long after the key was let go. Steps that come while one is being applied are added up and applied together.
+
 ## [0.1.12] - 2026-11-01
 
 ### Fixed

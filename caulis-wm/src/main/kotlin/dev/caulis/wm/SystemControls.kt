@@ -19,16 +19,23 @@ internal class SystemControls(private val running: Running) {
         Thread(task, "caulis-system-keys").apply { isDaemon = true }
     }
 
+    private val volumeSteps = Steps()
+    private val brightnessSteps = Steps()
+
     /** Volume up or down by [percent] (negative: down), or [mute] toggled. */
     fun volume(percent: Int? = null, mute: Boolean = false) {
         val keys = settings()
+        if (percent != null && !mute && !volumeSteps.add(percent)) return
         work {
         val sink = "@DEFAULT_AUDIO_SINK@"
         when {
             mute -> run(keys.wpctl, "set-mute", sink, "toggle")
             percent != null -> {
-                if (keys.unmuteOnVolumeChange) run(keys.wpctl, "set-mute", sink, "0")
-                run(keys.wpctl, "set-volume", "-l", keys.maxVolume.toString(), sink, "${Math.abs(percent)}%${if (percent >= 0) "+" else "-"}")
+                val step = volumeSteps.take()
+                if (step != 0) {
+                    if (keys.unmuteOnVolumeChange) run(keys.wpctl, "set-mute", sink, "0")
+                    run(keys.wpctl, "set-volume", "-l", keys.maxVolume.toString(), sink, "${Math.abs(step)}%${if (step >= 0) "+" else "-"}")
+                }
             }
         }
         val (level, muted) = wpctlVolume(sink) ?: return@work
@@ -57,20 +64,23 @@ internal class SystemControls(private val running: Running) {
     /** The screen's brightness up or down by [percent] (through logind, else brightnessctl). */
     fun brightness(percent: Int) {
         val keys = settings()
+        if (!brightnessSteps.add(percent)) return
         work {
+        val step = brightnessSteps.take()
+        if (step == 0) return@work
         val logind = running.logind
         val backlight = backlight(keys.backlight)
         if (logind != null && backlight != null) {
             val (device, now, max) = backlight
             // Steps of the scale shown, never below the configuration's least (a black screen looks broken).
             val least = if (keys.minBrightnessPercent == 0) 0 else maxOf(1, max * keys.minBrightnessPercent / 100)
-            val next = (now + Math.round(max * percent / 100.0).toInt()).coerceIn(least, max)
+            val next = (now + Math.round(max * step / 100.0).toInt()).coerceIn(least, max)
             running.loop.post { logind.setBrightness(device, next) }
             show("Brightness ${Math.round(next * 100.0 / max)} %", next.toDouble() / max)
             return@work
         }
         val device = keys.backlight?.let { listOf("--device", it) }.orEmpty()
-        run(*(listOf(keys.brightnessctl) + device + listOf("--quiet", "--min-value=${keys.minBrightnessPercent}%", "set", "${Math.abs(percent)}%${if (percent >= 0) "+" else "-"}")).toTypedArray()) ?: return@work
+        run(*(listOf(keys.brightnessctl) + device + listOf("--quiet", "--min-value=${keys.minBrightnessPercent}%", "set", "${Math.abs(step)}%${if (step >= 0) "+" else "-"}")).toTypedArray()) ?: return@work
         // "intel_backlight,backlight,412,40%,1030": the fourth is the percentage.
         val info = run(*(listOf(keys.brightnessctl) + device + listOf("--machine-readable", "info")).toTypedArray()) ?: return@work
         val value = info.trim().split(',').getOrNull(3)?.removeSuffix("%")?.toIntOrNull() ?: return@work
@@ -192,4 +202,12 @@ internal class SystemControls(private val running: Running) {
         }
         return output
     }
+}
+
+internal class Steps {
+    private val pending = java.util.concurrent.atomic.AtomicInteger()
+
+    fun add(step: Int): Boolean = pending.getAndAdd(step) == 0
+
+    fun take(): Int = pending.getAndSet(0)
 }
