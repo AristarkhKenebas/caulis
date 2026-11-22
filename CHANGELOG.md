@@ -16,6 +16,7 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 ## [Unreleased]
 
 ### Fixed
+- A D-Bus message was kept whole however big it was (the bus lets one be 128 MiB), so one sandboxed program allowed to send notifications could run the compositor out of memory. A message over 24 MiB is now dropped as it comes in, never kept: a call gets `org.freedesktop.DBus.Error.LimitsExceeded` back, a reply reaches its caller as that error, and the connection goes on.
 - Any program on the session bus could cut Caulis off the bus for good by sending it a message with more than 28 file descriptors: the bus connection now takes as many as the kernel lets one message carry (253, `UnixSocket.MOST_FDS`).
 - Every program started natively (`Processes.start`: `wpctl`, `brightnessctl`, sounds, autostart) left up to three pipe descriptors open for good unless its caller closed each stream, so a long session ran out of descriptors. As Java's own processes do, a pipe is now closed when it reaches its end, and once the program has ended what is still waiting in its output is kept in memory and its pipes are closed.
 - A key held in a key mode kept repeating for good when the keys were bound again meanwhile (a reload of the configuration, a binding added or removed): the old bindings of each mode are now let go first.

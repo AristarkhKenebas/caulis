@@ -123,6 +123,66 @@ class DBusTest {
     }
 
     @Test
+    fun `a message too big to keep is skipped and answered, and the connection goes on`() {
+        val dir = java.nio.file.Files.createTempDirectory("caulis-bus")
+        val socket = dir.resolve("bus")
+        val config = dir.resolve("bus.conf")
+        java.nio.file.Files.writeString(
+            config,
+            "<busconfig><type>session</type><listen>unix:path=$socket</listen><auth>EXTERNAL</auth>" +
+                "<policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/><allow eavesdrop=\"true\"/><allow own=\"*\"/></policy>" +
+                "<limit name=\"max_message_size\">134217728</limit></busconfig>",
+        )
+        val daemon = runCatching {
+            ProcessBuilder("dbus-daemon", "--config-file=$config", "--nofork").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+        }.getOrNull()
+        try {
+            assumeTrue(daemon != null, "no dbus-daemon")
+            val ready = System.nanoTime() + 5_000_000_000
+            while (!java.nio.file.Files.exists(socket) && System.nanoTime() < ready) Thread.sleep(20)
+            EventLoop().use { loop ->
+                val server = DBusConnection.open(loop, "unix:path=$socket")!!
+                val client = DBusConnection.open(loop, "unix:path=$socket")!!
+                server.use { client.use {
+                    fun until(done: () -> Boolean) {
+                        val end = System.nanoTime() + 60_000_000_000
+                        while (!done() && System.nanoTime() < end) loop.dispatch(20)
+                        check(done()) { "timed out" }
+                    }
+                    until { server.uniqueName != null && client.uniqueName != null }
+                    var pictures = 0
+                    val path = ObjectPath("/dev/caulis/Test")
+                    server.export(path.value, "dev.caulis.Test", mapOf(
+                        "Picture" to DBusMethod("ay", "u") { call -> pictures++; listOf((call.body[0] as List<*>).size) },
+                        "Ping" to DBusMethod("u", "u") { call -> listOf(call.body[0]) },
+                        "Huge" to DBusMethod("", "ay") { listOf(UnsignedBytes(ByteArray(30 shl 20))) },
+                    ))
+                    val name = server.uniqueName!!
+                    var refused: String? = null
+                    var pong: Int? = null
+                    client.call(name, path, "dev.caulis.Test", "Picture", "ay", listOf(UnsignedBytes(ByteArray(30 shl 20)))) { refused = it.errorName ?: "answered" }
+                    client.call(name, path, "dev.caulis.Test", "Ping", "u", listOf(7)) { pong = it.body.firstOrNull() as Int? }
+                    until { refused != null && pong != null }
+                    assertEquals("org.freedesktop.DBus.Error.LimitsExceeded", refused)
+                    assertEquals(0, pictures)
+                    assertEquals(7, pong)
+                    var huge: String? = null
+                    var again: Int? = null
+                    client.call(name, path, "dev.caulis.Test", "Huge") { huge = it.errorName ?: "kept" }
+                    client.call(name, path, "dev.caulis.Test", "Ping", "u", listOf(8)) { again = it.body.firstOrNull() as Int? }
+                    until { huge != null && again != null }
+                    assertEquals("org.freedesktop.DBus.Error.LimitsExceeded", huge)
+                    assertEquals(8, again)
+                } }
+            }
+        } finally {
+            daemon?.destroy()
+            daemon?.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)
+            dir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun `an exported object answers calls, says what it has, and sends signals`() {
         EventLoop().use { loop ->
             val server = DBusConnection.session(loop)

@@ -44,6 +44,7 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
     private var incoming = ByteArray(READ_SIZE.toInt())
     private var incomingLength = 0
     private val incomingFds = ArrayDeque<Fd>()
+    private var skipping = 0L
 
     // Messages (or what is left of one) the bus has not taken yet, and their descriptors.
     private class Outgoing(var bytes: ByteArray, var fds: List<Fd>)
@@ -148,16 +149,7 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
             }
             send(DBusMessage.REPLY, NO_REPLY_EXPECTED, serial++, fields, signature, values, emptyList())
         }
-        fun error(name: String, text: String) {
-            if (call.flags and NO_REPLY_EXPECTED != 0) return
-            val fields = buildList {
-                add(4 to Variant("s", name))
-                add(5 to Variant("u", call.serial))
-                call.sender?.let { add(6 to Variant("s", it)) }
-                add(8 to Variant("g", "s"))
-            }
-            send(DBusMessage.ERROR, NO_REPLY_EXPECTED, serial++, fields, "s", listOf(text), emptyList())
-        }
+        fun error(name: String, text: String) = answerError(call, name, text)
         val path = call.path ?: return error(UNKNOWN_OBJECT, "no path")
         val member = call.member ?: return error(UNKNOWN_METHOD, "no member")
         when {
@@ -177,6 +169,17 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
             log.error("Answering $call failed", e)
             error(FAILED, e.toString())
         }
+    }
+
+    private fun answerError(call: DBusMessage, name: String, text: String) {
+        if (call.flags and NO_REPLY_EXPECTED != 0) return
+        val fields = buildList {
+            add(4 to Variant("s", name))
+            add(5 to Variant("u", call.serial))
+            call.sender?.let { add(6 to Variant("s", it)) }
+            add(8 to Variant("g", "s"))
+        }
+        send(DBusMessage.ERROR, NO_REPLY_EXPECTED, serial++, fields, "s", listOf(text), emptyList())
     }
 
     // What the object at [path] has, as introspection XML (its children too, so tools find it).
@@ -344,25 +347,47 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
                 close()
                 return
             }
-            val needed = incomingLength + count.toInt()
-            if (needed > incoming.size) incoming = incoming.copyOf(maxOf(needed, incoming.size * 2))
-            java.lang.foreign.MemorySegment.copy(buffer, JAVA_BYTE, 0L, incoming, incomingLength, count.toInt())
-            incomingLength = needed
+            val dropped = minOf(skipping, count).toInt()
+            skipping -= dropped
+            val kept = count.toInt() - dropped
+            if (kept > 0) {
+                val needed = incomingLength + kept
+                if (needed > incoming.size) incoming = incoming.copyOf(maxOf(needed, incoming.size * 2))
+                java.lang.foreign.MemorySegment.copy(buffer, JAVA_BYTE, dropped.toLong(), incoming, incomingLength, kept)
+                incomingLength = needed
+            }
+            if (!takeMessages()) return
         }
-        // Each whole message taken out once (not everything after it copied again for each:
-        // a burst of signals, or a big picture coming in many reads, cost that many times over).
+        if (incomingLength <= READ_SIZE && incoming.size > 4 * READ_SIZE) incoming = incoming.copyOf(READ_SIZE.toInt())
+    }
+
+    private fun takeMessages(): Boolean {
         var start = 0
         while (true) {
             val length = messageLength(incoming, start, incomingLength - start) ?: break
             if (length < 16) {
                 log.warn("The bus sent a message of $length bytes: the connection is closed")
                 close()
-                return
+                return false
+            }
+            if (length > MOST_INCOMING) {
+                val header = headerLength(incoming, start)
+                if (header > MOST_HEADER) {
+                    log.warn("The bus sent a message with a header of $header bytes: the connection is closed")
+                    close()
+                    return false
+                }
+                if (incomingLength - start < header) break
+                refuse(incoming.copyOfRange(start, start + header.toInt()), length)
+                val here = minOf(length, (incomingLength - start).toLong()).toInt()
+                skipping = length - here
+                start += here
+                if (closed) return false
+                continue
             }
             if (incomingLength - start < length) break
-            val message = incoming.copyOfRange(start, start + length)
-            start += length
-            // The descriptors that came with this message (its header says how many).
+            val message = incoming.copyOfRange(start, start + length.toInt())
+            start += length.toInt()
             val fds = ArrayList<Fd>()
             try {
                 repeat(fdCount(message)) { incomingFds.removeFirstOrNull()?.let(fds::add) }
@@ -371,18 +396,35 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
                 e.rethrowIfFatal()
                 log.warn("A message from the bus could not be read: $e")
             } finally {
-                // Descriptors nobody took (a reply's that was not asked for) are not kept.
                 for (fd in fds) if (fd !in taken) fd.close()
                 taken.clear()
             }
-            if (closed) return
+            if (closed) return false
         }
         if (start > 0) {
             System.arraycopy(incoming, start, incoming, 0, incomingLength - start)
             incomingLength -= start
         }
-        // (A big message read: its room given back once it is handled.)
-        if (incomingLength <= READ_SIZE && incoming.size > 4 * READ_SIZE) incoming = incoming.copyOf(READ_SIZE.toInt())
+        return true
+    }
+
+    private fun refuse(head: ByteArray, length: Long) {
+        val message = try {
+            repeat(fdCount(head)) { incomingFds.removeFirstOrNull()?.close() }
+            parse(head, emptyList(), body = false)
+        } catch (e: Throwable) {
+            e.rethrowIfFatal()
+            log.warn("A message of $length bytes from the bus could not be read: $e")
+            return
+        }
+        log.warn("The bus sent $message of $length bytes, more than $MOST_INCOMING: it is skipped")
+        val text = "a message of $length bytes is more than $MOST_INCOMING"
+        when (message.type) {
+            DBusMessage.CALL -> answerError(message, LIMITS_EXCEEDED, text)
+            DBusMessage.REPLY, DBusMessage.ERROR -> dispatch(
+                DBusMessage(DBusMessage.ERROR, 0, message.replySerial, null, null, null, LIMITS_EXCEEDED, message.sender, "s", listOf(text)),
+            )
+        }
     }
 
     private fun dispatch(message: DBusMessage) {
@@ -416,17 +458,17 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
         taken += fd
     }
 
-    // The whole length of the message at the start of [data], or null if its header is not all there.
-    // ([available] bytes of [data] from [start]; a length past Int's range counts as -1: refused.)
-    private fun messageLength(data: ByteArray, start: Int, available: Int): Int? {
+    private fun messageLength(data: ByteArray, start: Int, available: Int): Long? {
         if (available < 16) return null
         val order = if (data[start] == 'l'.code.toByte()) ByteOrder.LITTLE_ENDIAN else ByteOrder.BIG_ENDIAN
-        val b = ByteBuffer.wrap(data).order(order)
-        val bodyLength = b.getInt(start + 4).toLong() and 0xFFFF_FFFFL
-        val fieldsLength = b.getInt(start + 12).toLong() and 0xFFFF_FFFFL
-        val headerLength = 16 + fieldsLength
-        val length = ((headerLength + 7) and 7L.inv()) + bodyLength
-        return if (length > Int.MAX_VALUE) -1 else length.toInt()
+        val bodyLength = ByteBuffer.wrap(data).order(order).getInt(start + 4).toLong() and 0xFFFF_FFFFL
+        return headerLength(data, start) + bodyLength
+    }
+
+    private fun headerLength(data: ByteArray, start: Int): Long {
+        val order = if (data[start] == 'l'.code.toByte()) ByteOrder.LITTLE_ENDIAN else ByteOrder.BIG_ENDIAN
+        val fieldsLength = ByteBuffer.wrap(data).order(order).getInt(start + 12).toLong() and 0xFFFF_FFFFL
+        return (16 + fieldsLength + 7) and 7L.inv()
     }
 
     // How many descriptors came with the message at the start of [data] (its UNIX_FDS field).
@@ -439,7 +481,7 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
         return fields.firstOrNull { it[0] == 9 }?.let { ((it[1] as Variant).value as Int).coerceIn(0, 253) } ?: 0
     }
 
-    private fun parse(data: ByteArray, fds: List<Fd>): DBusMessage {
+    private fun parse(data: ByteArray, fds: List<Fd>, body: Boolean = true): DBusMessage {
         val order = if (data[0] == 'l'.code.toByte()) ByteOrder.LITTLE_ENDIAN else ByteOrder.BIG_ENDIAN
         val reader = Reader(ByteBuffer.wrap(data).order(order), fds)
         reader.byte()
@@ -453,10 +495,10 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
         val fields = (reader.read("a(yv)") as List<List<Any?>>).associate { (it[0] as Int) to (it[1] as Variant).value }
         reader.align(8)
         val signature = fields[8] as String? ?: ""
-        val body = reader.readAll(signature)
+        val values = if (body) reader.readAll(signature) else emptyList()
         return DBusMessage(
             type, serial, (fields[5] as Int?) ?: 0, (fields[1] as ObjectPath?)?.value, fields[2] as String?, fields[3] as String?,
-            fields[4] as String?, fields[7] as String?, signature, body, flags,
+            fields[4] as String?, fields[7] as String?, signature, values, flags,
         )
     }
 
@@ -484,6 +526,9 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
         private const val UNKNOWN_METHOD = "org.freedesktop.DBus.Error.UnknownMethod"
         private const val INVALID_ARGS = "org.freedesktop.DBus.Error.InvalidArgs"
         private const val FAILED = "org.freedesktop.DBus.Error.Failed"
+        private const val LIMITS_EXCEEDED = "org.freedesktop.DBus.Error.LimitsExceeded"
+        private const val MOST_INCOMING = 24L * 1024 * 1024
+        private const val MOST_HEADER = 64L * 1024
 
         /** The system bus (logind, NetworkManager, BlueZ), or null if it cannot be reached. */
         @JvmStatic
