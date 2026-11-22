@@ -22,13 +22,17 @@ import java.nio.file.Path
  * [Epoll] to learn when to try again.
  */
 @InternalCaulisApi
-class UnixSocket private constructor(val fd: Fd) : AutoCloseable {
+class UnixSocket private constructor(val fd: Fd, private val maxFds: Int = MAX_FDS) : AutoCloseable {
 
     // Reusable memory for the message headers, so sending and receiving create no garbage.
     private val arena = Arena.ofShared()
     private val message = msghdr.allocate(arena)
     private val ioVector = iovec.allocate(arena)
-    private val control = arena.allocate(controlSpace(MAX_FDS))
+    private val control = arena.allocate(controlSpace(maxFds))
+
+    init {
+        require(maxFds in 1..MOST_FDS) { "A message carries 1 to $MOST_FDS file descriptors, not $maxFds" }
+    }
 
     /**
      * Sends [data] and, optionally, file descriptors. The descriptors stay owned by the
@@ -37,7 +41,7 @@ class UnixSocket private constructor(val fd: Fd) : AutoCloseable {
      * Returns the number of bytes sent, or -1 if the socket buffer is full right now.
      */
     fun send(data: MemorySegment, fds: List<Fd> = emptyList()): Long {
-        require(fds.size <= MAX_FDS) { "At most $MAX_FDS file descriptors per message, got ${fds.size}" }
+        require(fds.size <= maxFds) { "At most $maxFds file descriptors per message, got ${fds.size}" }
         prepare(data, controlLength = if (fds.isEmpty()) 0 else controlSpace(fds.size))
         if (fds.isNotEmpty()) {
             cmsghdr.cmsg_len(control, CMSG_HEADER + 4L * fds.size)
@@ -125,16 +129,18 @@ class UnixSocket private constructor(val fd: Fd) : AutoCloseable {
         /** Most descriptors one message can carry (the same limit libwayland uses). */
         const val MAX_FDS = 28
 
+        const val MOST_FDS = 253
+
         /** Two sockets connected to each other, e.g. for a client started by the compositor. */
-        fun pair(): Pair<UnixSocket, UnixSocket> = Arena.ofConfined().use { temp ->
+        fun pair(maxFds: Int = MAX_FDS): Pair<UnixSocket, UnixSocket> = Arena.ofConfined().use { temp ->
             val ends = temp.allocate(JAVA_INT, 2)
             val type = LibC.SOCK_STREAM() or LibC.SOCK_CLOEXEC() or LibC.SOCK_NONBLOCK()
             Libc.socketPair(LibC.AF_UNIX(), type, 0, ends)
-            UnixSocket(Fd.adopt(ends.getAtIndex(JAVA_INT, 0))) to UnixSocket(Fd.adopt(ends.getAtIndex(JAVA_INT, 1)))
+            UnixSocket(Fd.adopt(ends.getAtIndex(JAVA_INT, 0)), maxFds) to UnixSocket(Fd.adopt(ends.getAtIndex(JAVA_INT, 1)), maxFds)
         }
 
         /** Connects to a listening socket at [path]. */
-        fun connect(path: Path): UnixSocket {
+        fun connect(path: Path, maxFds: Int = MAX_FDS): UnixSocket {
             val socket = Fd.adopt(newSocket())
             try {
                 Arena.ofConfined().use { temp -> Libc.connect(socket.value, address(path, temp)) }
@@ -142,7 +148,7 @@ class UnixSocket private constructor(val fd: Fd) : AutoCloseable {
                 socket.close()
                 throw e
             }
-            return UnixSocket(socket)
+            return UnixSocket(socket, maxFds)
         }
 
         internal fun adopt(fd: Fd) = UnixSocket(fd)

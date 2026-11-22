@@ -16,6 +16,7 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 ## [Unreleased]
 
 ### Fixed
+- Any program on the session bus could cut Caulis off the bus for good by sending it a message with more than 28 file descriptors: the bus connection now takes as many as the kernel lets one message carry (253, `UnixSocket.MOST_FDS`).
 - Every program started natively (`Processes.start`: `wpctl`, `brightnessctl`, sounds, autostart) left up to three pipe descriptors open for good unless its caller closed each stream, so a long session ran out of descriptors. As Java's own processes do, a pipe is now closed when it reaches its end, and once the program has ended what is still waiting in its output is kept in memory and its pipes are closed.
 - A key held in a key mode kept repeating for good when the keys were bound again meanwhile (a reload of the configuration, a binding added or removed): the old bindings of each mode are now let go first.
 - `repeatRate` and `repeatDelayMillis` allowed values the seat then refused (0 to 1000 a second, 1 to 10000 ms), which stopped the start or left a reload half done. Both now take what programs can be told: 0 to 100 a second and 100 to 2000 ms (`Seat.REPEAT_RATES`, `Seat.REPEAT_DELAYS`).

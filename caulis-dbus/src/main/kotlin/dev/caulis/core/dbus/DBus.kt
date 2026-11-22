@@ -511,7 +511,7 @@ class DBusConnection private constructor(private val socket: UnixSocket, private
             }?.let(::unescape) ?: return null.also { log.warn("The bus address $address has no socket path (only unix:path= is understood)") }
             if (!Files.exists(Path.of(path))) return null.also { log.info { "No bus at $path" } }
             val socket = try {
-                UnixSocket.connect(Path.of(path))
+                UnixSocket.connect(Path.of(path), UnixSocket.MOST_FDS)
             } catch (e: Exception) {
                 return null.also { log.warn("The bus at $path cannot be reached: $e") }
             }

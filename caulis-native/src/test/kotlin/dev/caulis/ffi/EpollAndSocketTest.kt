@@ -58,6 +58,25 @@ class EpollAndSocketTest {
     }
 
     @Test
+    fun `a socket made for many descriptors takes more than a Wayland message carries`() {
+        val (left, right) = UnixSocket.pair(UnixSocket.MOST_FDS)
+        left.use { right.use {
+            Arena.ofConfined().use { arena ->
+                val sent = List(40) { SharedMemory.create("many", 4096) }
+                try {
+                    assertEquals(5, left.send(arena.allocateFrom("many"), sent.map { it.fd }))
+                } finally {
+                    sent.forEach { it.close() }
+                }
+                val fds = mutableListOf<Fd>()
+                assertEquals(5, right.receive(arena.allocate(64), fds))
+                assertEquals(40, fds.size)
+                fds.forEach(Fd::close)
+            }
+        } }
+    }
+
+    @Test
     fun `receive returns -1 when nothing is waiting and 0 when the peer is gone`() {
         val (left, right) = UnixSocket.pair()
         right.use {
