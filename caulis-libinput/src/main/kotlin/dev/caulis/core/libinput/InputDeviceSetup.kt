@@ -35,9 +35,9 @@ internal class InputDeviceSetup(private val inputDevices: InputDevices) {
         configure(known)
         inputDevices.tabletInput.pairPads()
         inputDevices.published = inputDevices.devices.values.toList()
-        known.tablet?.let { t -> inputDevices.inputThread.toMain { inputDevices.onTabletAdded(t) } }
-        known.pad?.let { p -> inputDevices.inputThread.toMain { inputDevices.onPadAdded(p) } }
-        inputDevices.inputThread.toMain { inputDevices.onDevicesChanged() }
+        known.tablet?.let { t -> inputDevices.inputThread.deliver { inputDevices.onTabletAdded(t) } }
+        known.pad?.let { p -> inputDevices.inputThread.deliver { inputDevices.onPadAdded(p) } }
+        inputDevices.inputThread.deliver { inputDevices.onDevicesChanged() }
     }
 
     // Applies the settings that are for [device] (pointers, touchpads, tablets).

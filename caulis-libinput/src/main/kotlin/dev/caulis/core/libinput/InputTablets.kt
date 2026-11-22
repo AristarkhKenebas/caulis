@@ -51,7 +51,7 @@ internal class InputTablets(private val inputDevices: InputDevices) {
                     n.pressure = axes.pressure ?: 0.0
                     n.x = x
                     n.y = y
-                    inputDevices.inputThread.toMain { inputDevices.onTabletProximity(time, tablet, tool, x, y, axes, true) }
+                    inputDevices.inputThread.deliver { inputDevices.onTabletProximity(time, tablet, tool, x, y, axes, true) }
                 } else {
                     away(time, tool)
                 }
@@ -63,7 +63,7 @@ internal class InputTablets(private val inputDevices: InputDevices) {
                 if (x != n.x || y != n.y || axes != TabletAxes.NONE) {
                     n.x = x
                     n.y = y
-                    inputDevices.inputThread.toMain { inputDevices.onTabletMotion(time, tablet, tool, x, y, axes) }
+                    inputDevices.inputThread.deliver { inputDevices.onTabletMotion(time, tablet, tool, x, y, axes) }
                 }
                 // The tip: as libinput says, or as hard as the settings want.
                 val threshold = tablet.settings.tipPressure?.takeIf { TabletTool.Capability.PRESSURE in tool.capabilities }
@@ -74,14 +74,14 @@ internal class InputTablets(private val inputDevices: InputDevices) {
                 }
                 if (down != n.tip) {
                     n.tip = down
-                    inputDevices.inputThread.toMain { inputDevices.onTabletTip(time, tablet, tool, down) }
+                    inputDevices.inputThread.deliver { inputDevices.onTabletTip(time, tablet, tool, down) }
                 }
             }
             Input.LIBINPUT_EVENT_TABLET_TOOL_BUTTON() -> {
                 val n = near[tool] ?: return
                 val button = Input.libinput_event_tablet_tool_get_button(e)
                 val pressed = Input.libinput_event_tablet_tool_get_button_state(e) == Input.LIBINPUT_BUTTON_STATE_PRESSED()
-                if (if (pressed) n.buttons.add(button) else n.buttons.remove(button)) inputDevices.inputThread.toMain { inputDevices.onTabletButton(time, tablet, tool, button, pressed) }
+                if (if (pressed) n.buttons.add(button) else n.buttons.remove(button)) inputDevices.inputThread.deliver { inputDevices.onTabletButton(time, tablet, tool, button, pressed) }
             }
         }
     }
@@ -92,9 +92,9 @@ internal class InputTablets(private val inputDevices: InputDevices) {
         val tablet = n.tablet
         val x = n.x
         val y = n.y
-        if (n.tip) inputDevices.inputThread.toMain { inputDevices.onTabletTip(time, tablet, tool, false) }
-        for (button in n.buttons.toList()) inputDevices.inputThread.toMain { inputDevices.onTabletButton(time, tablet, tool, button, false) }
-        inputDevices.inputThread.toMain { inputDevices.onTabletProximity(time, tablet, tool, x, y, TabletAxes.NONE, false) }
+        if (n.tip) inputDevices.inputThread.deliver { inputDevices.onTabletTip(time, tablet, tool, false) }
+        for (button in n.buttons.toList()) inputDevices.inputThread.deliver { inputDevices.onTabletButton(time, tablet, tool, button, false) }
+        inputDevices.inputThread.deliver { inputDevices.onTabletProximity(time, tablet, tool, x, y, TabletAxes.NONE, false) }
     }
 
     // The tool libinput means: the same object for the same physical tool. One with a serial is
@@ -155,26 +155,26 @@ internal class InputTablets(private val inputDevices: InputDevices) {
         val mode = Input.libinput_event_tablet_pad_get_mode(e)
         if (group in modes.indices && modes[group] != mode) {
             modes[group] = mode
-            inputDevices.inputThread.toMain { inputDevices.onPadMode(time, pad, group, mode) }
+            inputDevices.inputThread.deliver { inputDevices.onPadMode(time, pad, group, mode) }
         }
         when (type) {
             Input.LIBINPUT_EVENT_TABLET_PAD_BUTTON() -> {
                 val button = Input.libinput_event_tablet_pad_get_button_number(e)
                 val pressed = Input.libinput_event_tablet_pad_get_button_state(e) == Input.LIBINPUT_BUTTON_STATE_PRESSED()
                 val buttons = padHeld.getOrPut(pad) { HashSet() }
-                if (if (pressed) buttons.add(button) else buttons.remove(button)) inputDevices.inputThread.toMain { inputDevices.onPadButton(time, pad, button, pressed) }
+                if (if (pressed) buttons.add(button) else buttons.remove(button)) inputDevices.inputThread.deliver { inputDevices.onPadButton(time, pad, button, pressed) }
             }
             Input.LIBINPUT_EVENT_TABLET_PAD_RING() -> {
                 val position = Input.libinput_event_tablet_pad_get_ring_position(e)
                 val finger = Input.libinput_event_tablet_pad_get_ring_source(e) == Input.LIBINPUT_TABLET_PAD_RING_SOURCE_FINGER()
                 val ring = Input.libinput_event_tablet_pad_get_ring_number(e)
-                inputDevices.inputThread.toMain { inputDevices.onPadRing(time, pad, ring, position.takeIf { it >= 0 }, finger) }
+                inputDevices.inputThread.deliver { inputDevices.onPadRing(time, pad, ring, position.takeIf { it >= 0 }, finger) }
             }
             Input.LIBINPUT_EVENT_TABLET_PAD_STRIP() -> {
                 val position = Input.libinput_event_tablet_pad_get_strip_position(e)
                 val finger = Input.libinput_event_tablet_pad_get_strip_source(e) == Input.LIBINPUT_TABLET_PAD_STRIP_SOURCE_FINGER()
                 val strip = Input.libinput_event_tablet_pad_get_strip_number(e)
-                inputDevices.inputThread.toMain { inputDevices.onPadStrip(time, pad, strip, position.takeIf { it >= 0 }, finger) }
+                inputDevices.inputThread.deliver { inputDevices.onPadStrip(time, pad, strip, position.takeIf { it >= 0 }, finger) }
             }
         }
     }

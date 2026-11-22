@@ -546,6 +546,7 @@ internal class Running(
     }
 
     override fun close() {
+        inputDevices?.detach()
         // Your onQuit first, while the desktop and the buses are still there.
         config.quitActions.toList().forEach { action -> safely("onQuit") { action(config) } }
         // Then the plugins: each hears, and what it registered goes while all that is still there.

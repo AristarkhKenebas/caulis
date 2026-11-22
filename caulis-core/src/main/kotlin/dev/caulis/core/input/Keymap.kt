@@ -199,7 +199,11 @@ class KeyboardState internal constructor(
         return now
     }
 
+    private var closed = false
+
     override fun close() {
+        if (closed) return
+        closed = true
         Xkb.xkb_state_unref(state)
         Xkb.xkb_state_unref(probe)
     }

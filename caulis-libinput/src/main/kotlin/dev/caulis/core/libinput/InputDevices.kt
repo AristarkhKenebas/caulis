@@ -171,6 +171,15 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
     @Volatile
     var earlyPointer: EarlyPointer? = null
 
+    @Volatile
+    internal var detached = false
+        private set
+
+    fun detach() {
+        detached = true
+        earlyPointer = null
+    }
+
     // --- the input thread ---------------------------------------------------------------------
 
     internal val log = dev.caulis.log.Logger("input")
@@ -271,6 +280,7 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
     }
 
     private fun handle(event: MemorySegment) {
+        if (detached) return
         val device = Input.libinput_event_get_device(event)
         when (val type = Input.libinput_event_get_type(event)) {
             Input.LIBINPUT_EVENT_DEVICE_ADDED() -> deviceSetup.added(device)
@@ -280,9 +290,9 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                 tabletInput.groups.remove(device.address())
                 gone?.let { log.info { "Device gone: ${it.name}" } }
                 published = devices.values.toList()
-                gone?.tablet?.let { t -> inputThread.toMain { onTabletRemoved(t) } }
-                gone?.pad?.let { p -> inputThread.toMain { onPadRemoved(p) } }
-                inputThread.toMain { onDevicesChanged() }
+                gone?.tablet?.let { t -> inputThread.deliver { onTabletRemoved(t) } }
+                gone?.pad?.let { p -> inputThread.deliver { onPadRemoved(p) } }
+                inputThread.deliver { onDevicesChanged() }
             }
 
             Input.LIBINPUT_EVENT_TABLET_TOOL_PROXIMITY(), Input.LIBINPUT_EVENT_TABLET_TOOL_AXIS(),
@@ -299,7 +309,7 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                     else -> null
                 }
                 val on = Input.libinput_event_switch_get_switch_state(switch) == Input.LIBINPUT_SWITCH_STATE_ON()
-                if (which != null) inputThread.toMain { onSwitch(which, on) }
+                if (which != null) inputThread.deliver { onSwitch(which, on) }
             }
 
             Input.LIBINPUT_EVENT_KEYBOARD_KEY() -> {
@@ -307,7 +317,7 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                 val code = Input.libinput_event_keyboard_get_key(key)
                 val pressed = Input.libinput_event_keyboard_get_key_state(key) == Input.LIBINPUT_KEY_STATE_PRESSED()
                 val time = Input.libinput_event_keyboard_get_time(key)
-                if (deviceSetup.track(device, code, pressed)) inputThread.toMain { onKey(time, code, pressed) }
+                if (deviceSetup.track(device, code, pressed)) inputThread.deliver { onKey(time, code, pressed) }
             }
 
             Input.LIBINPUT_EVENT_POINTER_MOTION() -> {
@@ -337,9 +347,9 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                 val y = Input.libinput_event_touch_get_y_transformed(touch, ABSOLUTE_RANGE) / ABSOLUTE_RANGE
                 if (type == Input.LIBINPUT_EVENT_TOUCH_DOWN()) {
                     touching.getOrPut(device.address()) { HashSet() } += id
-                    inputThread.toMain { onTouchDown(time, id, x, y) }
+                    inputThread.deliver { onTouchDown(time, id, x, y) }
                 } else {
-                    inputThread.toMain { onTouchMotion(time, id, x, y) }
+                    inputThread.deliver { onTouchMotion(time, id, x, y) }
                 }
             }
 
@@ -348,15 +358,15 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                 val id = Input.libinput_event_touch_get_seat_slot(touch).coerceAtLeast(0)
                 touching[device.address()]?.remove(id)
                 val time = Input.libinput_event_touch_get_time(touch)
-                inputThread.toMain { onTouchUp(time, id) }
+                inputThread.deliver { onTouchUp(time, id) }
             }
 
-            Input.LIBINPUT_EVENT_TOUCH_FRAME() -> inputThread.toMain { onTouchFrame() }
+            Input.LIBINPUT_EVENT_TOUCH_FRAME() -> inputThread.deliver { onTouchFrame() }
 
             Input.LIBINPUT_EVENT_TOUCH_CANCEL() -> {
                 touching.remove(device.address())
                 val time = Input.libinput_event_touch_get_time(Input.libinput_event_get_touch_event(event))
-                inputThread.toMain { onTouchCancel(time) }
+                inputThread.deliver { onTouchCancel(time) }
             }
 
             Input.LIBINPUT_EVENT_POINTER_BUTTON() -> {
@@ -364,7 +374,7 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                 val button = Input.libinput_event_pointer_get_button(pointer)
                 val pressed = Input.libinput_event_pointer_get_button_state(pointer) == Input.LIBINPUT_BUTTON_STATE_PRESSED()
                 val time = Input.libinput_event_pointer_get_time(pointer)
-                if (deviceSetup.track(device, button, pressed)) inputThread.toMain { onPointerButton(time, button, pressed) }
+                if (deviceSetup.track(device, button, pressed)) inputThread.deliver { onPointerButton(time, button, pressed) }
             }
 
             Input.LIBINPUT_EVENT_GESTURE_SWIPE_BEGIN(), Input.LIBINPUT_EVENT_GESTURE_SWIPE_UPDATE(),
@@ -399,7 +409,7 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
             }
         }
         val scroll = Scroll(source, values[0], values[1], steps[0], steps[1], stops[0], stops[1])
-        inputThread.toMain { onPointerAxis(time, scroll) }
+        inputThread.deliver { onPointerAxis(time, scroll) }
     }
 
     private fun gesture(event: MemorySegment) {
@@ -423,7 +433,7 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
                 else -> Gesture.HoldEnd(time, cancelled)
             }
         )
-        inputThread.toMain { onGesture(gesture) }
+        inputThread.deliver { onGesture(gesture) }
     }
 
     private fun releaseHeld(device: MemorySegment) = releaseHeld(device.address())
@@ -433,15 +443,15 @@ class InputDevices(internal val loop: EventLoop, internal val session: Session) 
         // Fingers on a touch screen that went (or whose terminal we left): programs forget them.
         if (touching.remove(device)?.isNotEmpty() == true) {
             log.info("A touch screen went away with fingers on it: the touches are cancelled")
-            inputThread.toMain { onTouchCancel(time) }
+            inputThread.deliver { onTouchCancel(time) }
         }
         // Tools near the tablet, and pad buttons held.
         for ((tool, n) in tabletInput.near.toList()) if (n.device == device) tabletInput.away(time, tool)
-        devices[device]?.pad?.let { pad -> tabletInput.padHeld.remove(pad)?.forEach { button -> inputThread.toMain { onPadButton(time, pad, button, false) } } }
+        devices[device]?.pad?.let { pad -> tabletInput.padHeld.remove(pad)?.forEach { button -> inputThread.deliver { onPadButton(time, pad, button, false) } } }
         val keys = held.remove(device) ?: return
         for (code in keys) {
             // Pointer buttons are 0x110 (BTN_LEFT) and above; keys are below.
-            if (code >= BTN_MOUSE) inputThread.toMain { onPointerButton(time, code, false) } else inputThread.toMain { onKey(time, code, false) }
+            if (code >= BTN_MOUSE) inputThread.deliver { onPointerButton(time, code, false) } else inputThread.deliver { onKey(time, code, false) }
         }
     }
 

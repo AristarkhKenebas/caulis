@@ -24,6 +24,8 @@ internal class InputThread(private val inputDevices: InputDevices) {
         if (Thread.currentThread() === thread) forMain.add(task) else task()
     }
 
+    internal fun deliver(task: () -> Unit) = toMain { if (!inputDevices.detached) task() }
+
     // Runs [task] where libinput is used: on the input thread (queued) or here.
     internal fun onInputThread(task: () -> Unit) {
         val other = inputLoop
@@ -85,6 +87,7 @@ internal class InputThread(private val inputDevices: InputDevices) {
         }
 
         override fun run() {
+            if (inputDevices.detached) return
             if (count > 1) inputDevices.log.trace { "$count pointer movements waited: handled as one" }
             // (Caught up even when handling the motion failed: else the early cursor never
             // took the compositor's place again — it jumped back after each warp.)
@@ -113,7 +116,9 @@ internal class InputThread(private val inputDevices: InputDevices) {
             return true
         }
 
-        override fun run() = inputDevices.onPointerMotionAbsolute(time, x, y)
+        override fun run() {
+            if (!inputDevices.detached) inputDevices.onPointerMotionAbsolute(time, x, y)
+        }
     }
 
     internal fun startThread() {
