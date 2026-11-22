@@ -1674,7 +1674,7 @@ class Caulis {
     /** Held keys repeat this many times a second (0: never). Changed while running: at once. */
     var repeatRate = Seat.REPEAT_RATE
         set(value) {
-            require(value in 0..1000) { "repeatRate is 0 to 1000, not $value" }
+            require(value in Seat.REPEAT_RATES) { "repeatRate is ${Seat.REPEAT_RATES.first} to ${Seat.REPEAT_RATES.last}, not $value" }
             field = value
             running?.rapply?.applyKeyRepeat()
         }
@@ -1682,7 +1682,7 @@ class Caulis {
     /** How long a key is held before it repeats, in milliseconds. Changed while running: at once. */
     var repeatDelayMillis: Long = Seat.REPEAT_DELAY.toLong()
         set(value) {
-            require(value in 1..10_000) { "repeatDelayMillis is 1 to 10000, not $value" }
+            require(value in Seat.REPEAT_DELAYS.first..Seat.REPEAT_DELAYS.last) { "repeatDelayMillis is ${Seat.REPEAT_DELAYS.first} to ${Seat.REPEAT_DELAYS.last}, not $value" }
             field = value
             running?.rapply?.applyKeyRepeat()
         }

@@ -16,6 +16,8 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 ## [Unreleased]
 
 ### Fixed
+- A key held in a key mode kept repeating for good when the keys were bound again meanwhile (a reload of the configuration, a binding added or removed): the old bindings of each mode are now let go first.
+- `repeatRate` and `repeatDelayMillis` allowed values the seat then refused (0 to 1000 a second, 1 to 10000 ms), which stopped the start or left a reload half done. Both now take what programs can be told: 0 to 100 a second and 100 to 2000 ms (`Seat.REPEAT_RATES`, `Seat.REPEAT_DELAYS`).
 - Quitting could crash in libxkbcommon: input still queued by the input thread was handed to the compositor's key handling after the keyboard state had been freed. The input devices are now detached first when the compositor closes, and what is still queued is dropped.
 - The watchdog ended the session after a 10-second stall even when the main loop had already come back while the crash report was being written: it now checks again after the report and only stops a loop that is still stuck. While the kernel reports memory pressure (`/proc/pressure/memory`), it waits up to 60 seconds, since a swapping system stalls every program for a while. The report no longer says the compositor ended itself when it did not.
 - A volume or brightness key held down queued a run of `wpctl` (or `brightnessctl`) for each of its 30 repeats a second, one after another, so the level went on changing long after the key was let go. Steps that come while one is being applied are added up and applied together.

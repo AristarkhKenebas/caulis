@@ -112,7 +112,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
     /** Held keys repeat this many times a second (0: never; 1 to 100). Programs repeat keys themselves; this tells them how. */
     var repeatRate = REPEAT_RATE
         set(value) {
-            require(value in 0..100) { "repeatRate is 0 to 100 a second, not $value" }
+            require(value in REPEAT_RATES) { "repeatRate is ${REPEAT_RATES.first} to ${REPEAT_RATES.last} a second, not $value" }
             field = value
             repeatChanged()
         }
@@ -120,7 +120,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
     /** How long a key is held before it repeats, in milliseconds (100 to 2000). */
     var repeatDelay = REPEAT_DELAY
         set(value) {
-            require(value in 100..2000) { "repeatDelay is 100 to 2000 ms, not $value" }
+            require(value in REPEAT_DELAYS) { "repeatDelay is ${REPEAT_DELAYS.first} to ${REPEAT_DELAYS.last} ms, not $value" }
             field = value
             repeatChanged()
         }
@@ -591,6 +591,9 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
         /** Key repeat by default: characters per second and delay before repeating, in milliseconds. */
         const val REPEAT_RATE = 30
         const val REPEAT_DELAY = 300
+
+        val REPEAT_RATES = 0..100
+        val REPEAT_DELAYS = 100..2000
     }
 }
 

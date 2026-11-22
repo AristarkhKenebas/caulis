@@ -70,6 +70,45 @@ class InputTest {
     }
 
     @Test
+    fun `a key held in a mode stops repeating when the keys are bound again`() = with(harness) {
+        val held = AtomicInteger()
+        withCaulis({
+            configName = "inputtest"
+            repeatDelayMillis = 150
+            repeatRate = 20
+            bind("Super+R") { enterKeyMode("resize") }
+            keyMode("resize") {
+                bind("H", BindOptions(repeat = true)) { held.incrementAndGet() }
+            }
+        }) { caulis, _ ->
+            caulis.onLoop { r ->
+                r.rinput.key(0, SUPER, true)
+                r.rinput.key(0, R, true)
+                r.rinput.key(0, R, false)
+                r.rinput.key(0, SUPER, false)
+                r.rinput.key(0, H, true)
+            }
+            Thread.sleep(300)
+            caulis.onLoop { r -> r.rapply.rebindKeys() }
+            caulis.onLoop { r -> r.rinput.key(0, H, false) }
+            val count = held.get()
+            assertTrue(count >= 2, "repeated while held: $count")
+            Thread.sleep(300)
+            assertEquals(count, held.get(), "no repeats once the key is let go")
+        }
+    }
+
+    @Test
+    fun `key repeat outside what the seat can tell programs is refused at once`() {
+        val caulis = Caulis()
+        kotlin.test.assertFailsWith<IllegalArgumentException> { caulis.repeatRate = 150 }
+        kotlin.test.assertFailsWith<IllegalArgumentException> { caulis.repeatDelayMillis = 50 }
+        caulis.repeatRate = 100
+        caulis.repeatDelayMillis = 2000
+        assertEquals(100 to 2000L, caulis.repeatRate to caulis.repeatDelayMillis)
+    }
+
+    @Test
     fun `the focus follows the pointer`() = with(harness) {
         withCaulis({
             focusFollowsMouse = true

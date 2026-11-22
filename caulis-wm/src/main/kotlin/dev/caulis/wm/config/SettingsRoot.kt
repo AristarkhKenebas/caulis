@@ -1,6 +1,7 @@
 package dev.caulis.wm.config
 
 import dev.caulis.core.WallpaperShader
+import dev.caulis.core.input.Seat
 import dev.caulis.wm.Caulis
 
 /**
@@ -47,8 +48,8 @@ internal object SettingsRoot {
                         Field("variants", TextType("variants"), "one per layout: \",phonetic\""),
                         Field("options", TextType("options"), "e.g. \"grp:alt_shift_toggle\""),
                         Field("model", TextType("a model"), "e.g. \"pc105\""),
-                        Field("repeatRate", IntegerType(0, 100), "held keys repeat this many times a second (0: never)"),
-                        Field("repeatDelay", IntegerType(100, 2000), "milliseconds before a held key repeats"),
+                        Field("repeatRate", IntegerType(Seat.REPEAT_RATES.first, Seat.REPEAT_RATES.last), "held keys repeat this many times a second (0: never)"),
+                        Field("repeatDelay", IntegerType(Seat.REPEAT_DELAYS.first, Seat.REPEAT_DELAYS.last), "milliseconds before a held key repeats"),
                         Field("numLock", FlagType, "Num Lock on (true) or off (false) from the start (else as the keyboard is)"),
                     ),
                     "the keyboard",

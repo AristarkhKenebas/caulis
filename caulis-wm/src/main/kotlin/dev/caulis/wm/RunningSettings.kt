@@ -230,6 +230,7 @@ internal class RunningSettings(private val running: Running) {
             // (A program that keeps the keys for itself never keeps the screen from locking.)
             if (name == "lock" && running.config.keys.lockWhileInhibited) running.inhibitedKeys.bind(combination, options, run)
         }
+        running.modeKeys.values.forEach(KeyBindings::clear)
         running.modeKeys.clear()
         for (name in running.config.modeNames) running.modeKeys[name] = KeyBindings()
         for (binding in running.config.bindings) {
