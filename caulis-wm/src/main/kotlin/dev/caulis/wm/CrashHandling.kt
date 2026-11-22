@@ -89,7 +89,7 @@ internal object CrashHandling {
     /** The watchdog gives up: with every thread's stack (where it hangs). Waits a moment at most. */
     fun stuck(millis: Long) {
         val writing = Thread.ofPlatform().daemon().name("caulis-crash-report").start {
-            CrashReports.write("The main loop did not respond for $millis ms, so the compositor ended itself", null, mainThread, stacks = true)
+            CrashReports.write("The main loop did not respond for $millis ms", null, mainThread, stacks = true)
         }
         writing.join(STUCK_REPORT_MILLIS)
     }

@@ -208,11 +208,12 @@ internal fun runOnScreen(config: Caulis) {
                 if (shown.isEmpty()) println("No monitor is connected yet; waiting for one.")
                 val quitting = running.config.keys.quit?.let { "$it quits." } ?: "No key quits (keys.quit is off)."
                 println("Programs inside it use WAYLAND_DISPLAY=${running.socket}. $quitting")
-                Watchdog(loop, onStuck = {
-                    // (A report first, and then the kernel gives screen and keyboard back.)
-                    CrashHandling.stuck(WATCHDOG_GIVES_UP_MILLIS)
-                    Runtime.getRuntime().halt(Watchdog.EXIT_STUCK)
-                }).use { running.runLoop() }
+                Watchdog(
+                    loop,
+                    giveUpMillis = WATCHDOG_GIVES_UP_MILLIS,
+                    report = { CrashHandling.stuck(WATCHDOG_GIVES_UP_MILLIS) },
+                    onStuck = { Runtime.getRuntime().halt(Watchdog.EXIT_STUCK) },
+                ).use { running.runLoop() }
             }
         }
     }

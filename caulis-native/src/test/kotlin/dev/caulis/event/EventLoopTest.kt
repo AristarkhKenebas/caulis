@@ -97,6 +97,36 @@ class EventLoopTest {
     }
 
     @Test
+    fun `a loop that comes back while the report is written is not stopped`() {
+        EventLoop().use { loop ->
+            val stuck = CountDownLatch(1)
+            val reported = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            Watchdog(loop, warnMillis = 1_200, giveUpMillis = 1_500, pressure = { false }, report = {
+                release.countDown()
+                Thread.sleep(300)
+                reported.countDown()
+            }, onStuck = { stuck.countDown() }).use {
+                loop.after(0) { release.await(5, TimeUnit.SECONDS) }
+                loop.after(10) { Thread.sleep(50) }
+                val thread = Thread.ofPlatform().start { loop.run() }
+                assertTrue(reported.await(5, TimeUnit.SECONDS), "the watchdog should have written a report")
+                kotlin.test.assertFalse(stuck.await(2, TimeUnit.SECONDS), "the loop came back, so nothing should stop it")
+                loop.post { loop.stop() }
+                thread.join()
+            }
+        }
+    }
+
+    @Test
+    fun `memory pressure is read from the kernel's pressure lines`() {
+        assertTrue(Watchdog.pressed("some avg10=12.50 avg60=3.00 avg300=1.00 total=1\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"))
+        assertTrue(Watchdog.pressed("some avg10=2.00 avg60=0 avg300=0 total=1\nfull avg10=1.50 avg60=0 avg300=0 total=1"))
+        kotlin.test.assertFalse(Watchdog.pressed("some avg10=0.00 avg60=0.00 avg300=0.00 total=836317483\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=615234641"))
+        kotlin.test.assertFalse(Watchdog.pressed(null))
+    }
+
+    @Test
     fun `a task that holds the loop is reported with the code it came from, quick ones are not`() {
         EventLoop().use { loop ->
             val stalls = ArrayList<Pair<String, Long>>()
