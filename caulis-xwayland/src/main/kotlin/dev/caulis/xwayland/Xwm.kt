@@ -26,7 +26,7 @@ import java.lang.foreign.ValueLayout.JAVA_BYTE
 class Xwm internal constructor(
     internal val x: XConnection,
     internal val desktop: Desktop,
-    private val loop: EventLoop,
+    internal val loop: EventLoop,
     internal val surfaceFor: (serial: Long) -> Surface?,
     clipboard: DataDeviceManager? = null,
     /** How many of X's pixels one desktop unit is: the screen's scale, or a whole number (a world of its own). */
@@ -232,6 +232,7 @@ class Xwm internal constructor(
             props.startingState(it)
         }
         x.setProperty(window.id, atom("WM_STATE"), atom("WM_STATE"), intArrayOf(NORMAL_STATE, XConnection.NONE))
+        if (!window.overrideRedirect) tellFrameExtents(window)
         x.map(window.id)
         window.xMapped = true
         log.trace { "Maps $window${if (window.unmanaged) " (places itself)" else ""}" }
@@ -250,6 +251,7 @@ class Xwm internal constructor(
 
     private fun gone(window: XWindow) {
         refusals.remove(window.id)
+        requests.forget(window)
         hide(window)
         if (focused === window) focused = null
         updateClientList()
@@ -373,6 +375,30 @@ class Xwm internal constructor(
         if (window.unmanaged || !window.xMapped) return
         x.setProperty(window.id, atom("WM_STATE"), atom("WM_STATE"), intArrayOf(if (minimized) ICONIC_STATE else NORMAL_STATE, XConnection.NONE))
         updateState(window)
+    }
+
+    /**
+     * Answers a program that asked to be minimized (or shown) with the state its window has
+     * now, also when nothing changed: a rule or a [dev.caulis.core.WindowDirector] said no.
+     * Programs wait for WM_STATE to change after asking; Wine's window otherwise stays
+     * minimized for the program for good — not drawn, deaf to the keyboard, its size never
+     * following the window's.
+     */
+    internal fun answerState(window: XWindow) {
+        if (window.unmanaged || !window.xMapped) return
+        val iconic = window.inDesktop && desktop.isMinimized(window)
+        x.setProperty(window.id, atom("WM_STATE"), atom("WM_STATE"), intArrayOf(if (iconic) ICONIC_STATE else NORMAL_STATE, XConnection.NONE))
+        x.flush()
+    }
+
+    /**
+     * _NET_FRAME_EXTENTS: no frame of ours around [window] in X (the compositor's title bars
+     * are drawn outside X windows). Said when it is mapped and whenever its program asks
+     * (_NET_REQUEST_FRAME_EXTENTS); some programs wait for it, others guess wrong without it.
+     */
+    internal fun tellFrameExtents(window: XWindow) {
+        x.setProperty(window.id, atom("_NET_FRAME_EXTENTS"), Xcb.XCB_ATOM_CARDINAL(), intArrayOf(0, 0, 0, 0))
+        x.flush()
     }
 
     /** Gives the keyboard to [window] in X (or to nobody), and raises it. */
@@ -522,6 +548,11 @@ internal const val DECOR_TITLE = 8
 internal const val MOVERESIZE_MOVE = 8
 internal const val MAX_REFUSALS = 3
 
+// A tiled (maximized, fullscreen) window asking for another size more often than this, with
+// less than a second between: answered at most every REFUSED_SIZE_ANSWER_MILLIS (XwmRequests).
+internal const val MAX_REFUSED_SIZES = 10
+internal const val REFUSED_SIZE_ANSWER_MILLIS = 500L
+
 // _NET_WM_MOVERESIZE directions 0..7 (top-left, top, ... left) as xdg resize edges.
 internal val RESIZE_EDGES = intArrayOf(5, 1, 9, 8, 10, 2, 6, 4)
 
@@ -532,7 +563,7 @@ internal val SUPPORTED = listOf(
     "_NET_SUPPORTED", "_NET_SUPPORTING_WM_CHECK", "_NET_WM_NAME", "_NET_ACTIVE_WINDOW", "_NET_CLIENT_LIST",
     "_NET_CLIENT_LIST_STACKING", "_NET_WM_STATE", "_NET_WM_STATE_FULLSCREEN", "_NET_WM_STATE_MAXIMIZED_VERT",
     "_NET_WM_STATE_MAXIMIZED_HORZ", "_NET_WM_STATE_HIDDEN", "_NET_WM_STATE_FOCUSED", "_NET_WM_MOVERESIZE",
-    "_NET_CLOSE_WINDOW", "_NET_WM_WINDOW_TYPE", "_NET_WM_STATE_MODAL",
+    "_NET_CLOSE_WINDOW", "_NET_WM_WINDOW_TYPE", "_NET_WM_STATE_MODAL", "_NET_FRAME_EXTENTS", "_NET_REQUEST_FRAME_EXTENTS",
 )
 
 internal val ATOMS = SUPPORTED + listOf(

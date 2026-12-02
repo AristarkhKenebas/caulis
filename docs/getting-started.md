@@ -1218,6 +1218,15 @@ fullscreen, show in docks and can be shared. Menus and tooltips appear where the
 puts them. Copy and paste works both ways between X11 and Wayland programs, small text or
 large.
 
+**Old games that minimize themselves.** Many old games (and other Windows programs under Wine)
+minimize their window when they lose the keyboard, as they did in fullscreen on Windows; the
+window then goes away until you bring it back (Alt+Tab, the dock). To keep such a program on
+screen, ignore its request — it is then told its window stays shown, and goes on drawing:
+
+```kotlin
+rule { isXwayland(); ignore(WindowRequest.MINIMIZE) }       // or appId("game.exe") for one
+```
+
 On a scaled screen X11 programs are not shrunk or stretched: X works in the screen's real
 pixels, and programs are told the real DPI (`Xft.dpi`) and cursor size, so programs that
 scale their text and drawing (GTK, Qt, Electron, xterm with `-fa`) are as big and as sharp
