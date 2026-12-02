@@ -63,7 +63,38 @@ internal class XwmRequests(private val xwm: Xwm) {
             return
         }
         // Tiled, maximized or fullscreen: it stays as the window manager has it (and is told so).
-        xwm.place(window)
+        answerRefusedSize(window)
+    }
+
+    // A program that answers each size it is told by asking for its own again (an old game
+    // holding on to 800x600) would go round with us as fast as both can, and freeze: after
+    // MAX_REFUSED_SIZES refusals with less than a second between, it is answered at most every
+    // REFUSED_SIZE_ANSWER_MILLIS, once for all it asked meanwhile (ICCCM wants an answer, not
+    // one each). A second of quiet and it is answered at once again.
+    private val refusedSizes = HashMap<Int, LongArray>() // window -> (refused in a row, last at)
+    private val laterAnswers = HashMap<Int, dev.caulis.event.EventLoop.Timer>()
+
+    private fun answerRefusedSize(window: XWindow) {
+        val now = System.nanoTime()
+        val record = refusedSizes.getOrPut(window.id) { longArrayOf(0, now) }
+        if (now - record[1] > 1_000_000_000) record[0] = 0
+        record[0]++
+        record[1] = now
+        if (record[0] <= MAX_REFUSED_SIZES) return xwm.place(window)
+        if (record[0] == MAX_REFUSED_SIZES + 1L) {
+            xwm.log.warn("$window keeps asking for another size than its place: answered at most every $REFUSED_SIZE_ANSWER_MILLIS ms while it does")
+        }
+        if (window.id in laterAnswers) return
+        laterAnswers[window.id] = xwm.loop.after(REFUSED_SIZE_ANSWER_MILLIS) {
+            laterAnswers.remove(window.id)
+            if (xwm.windows[window.id] === window && window.inDesktop && !window.unmanaged) xwm.place(window)
+        }
+    }
+
+    /** [window] is gone: nothing more is answered or counted for it. */
+    internal fun forget(window: XWindow) {
+        refusedSizes.remove(window.id)
+        laterAnswers.remove(window.id)?.cancel()
     }
 
     internal fun clientMessage(event: MemorySegment) {
@@ -81,12 +112,17 @@ internal class XwmRequests(private val xwm: Xwm) {
             // (Only as the rule against focus stealing says: any X program may send this for any window.)
             xwm.atom("_NET_ACTIVE_WINDOW") -> window?.takeIf { it.inDesktop && !it.unmanaged }?.let { xwm.desktop.focusRequested(it, WindowRequest.ACTIVATE) }
             xwm.atom("_NET_CLOSE_WINDOW") -> window?.let(xwm::close)
-            xwm.atom("WM_CHANGE_STATE") -> window?.takeIf { it.inDesktop && !it.unmanaged }?.let { w ->
-                when (data[0]) {
+            xwm.atom("WM_CHANGE_STATE") -> window?.takeIf { !it.unmanaged }?.let { w ->
+                val minimized = w.inDesktop && xwm.desktop.isMinimized(w)
+                if (w.inDesktop) when (data[0]) {
                     ICONIC_STATE -> xwm.desktop.minimizeRequested(w)
-                    NORMAL_STATE -> if (xwm.desktop.isMinimized(w)) xwm.desktop.focusRequested(w, WindowRequest.RESTORE)
+                    NORMAL_STATE -> if (minimized) xwm.desktop.focusRequested(w, WindowRequest.RESTORE)
                 }
+                // Not done (a rule, a director that has no minimizing, the focus rule): the
+                // program still hears how its window is, or it waits for good (Wine does).
+                if (minimized == (w.inDesktop && xwm.desktop.isMinimized(w))) xwm.answerState(w)
             }
+            xwm.atom("_NET_REQUEST_FRAME_EXTENTS") -> window?.takeIf { !it.overrideRedirect }?.let(xwm::tellFrameExtents)
             xwm.atom("_NET_WM_MOVERESIZE") -> window?.takeIf { it.inDesktop && !it.unmanaged }?.let { w ->
                 when (val direction = data[2]) {
                     // (As a Wayland program's request: the button held in its window, the director asked.)
@@ -119,6 +155,10 @@ internal class XwmRequests(private val xwm: Xwm) {
             val minimized = xwm.desktop.isMinimized(window)
             if (wanted(minimized) && !minimized) xwm.desktop.minimizeRequested(window) else if (!wanted(minimized) && minimized) xwm.desktop.focusRequested(window, WindowRequest.RESTORE)
         }
+        // Answered with the states as they are now, also when nothing changed (a rule or a
+        // director said no, or it was so already): programs wait for _NET_WM_STATE to change
+        // after asking — Wine takes no new size or state of its window until it does.
+        if (window.xMapped) xwm.updateState(window)
     }
 
     // X's keyboard focus follows the desktop's, and only matters while an X window has the

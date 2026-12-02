@@ -3,8 +3,13 @@ package dev.caulis.xwayland
 import dev.caulis.core.ScreenTestServer
 import dev.caulis.core.TestClient
 import dev.caulis.core.TestClipboard
+import dev.caulis.core.Window
+import dev.caulis.core.WindowDirector
+import dev.caulis.core.WindowPlace
+import dev.caulis.core.WindowRequest
 import dev.caulis.ffi.UnixSocket
 import dev.caulis.ffi.c.xcb.Xcb
+import dev.caulis.ffi.c.xcb.xcb_configure_notify_event_t
 import dev.caulis.ffi.c.xcb.xcb_property_notify_event_t
 import dev.caulis.ffi.c.xcb.xcb_selection_notify_event_t
 import dev.caulis.ffi.c.xcb.xcb_selection_request_event_t
@@ -244,6 +249,99 @@ class XwaylandTest {
         }
     }
 
+    @Test
+    fun `a program asking to be minimized is, and hears so, and again when it is brought back`() = withX { server, xwayland, _ ->
+        XProgram(xwayland.displayName).use { program ->
+            val window = program.window("game", RED, before = program::listen)
+            val shown = waitFor { server.onServer { d -> d.windows.firstOrNull { it.title == "game" } } }
+            val hidden = program.x.atom("_NET_WM_STATE_HIDDEN")
+            program.ask(window, "WM_CHANGE_STATE", ICONIC)
+            waitFor { program.pump(); program.wmState(window)?.takeIf { it == ICONIC } }
+            assertTrue(server.onServer { d -> d.isMinimized(shown) })
+            waitFor { program.netWmState(window).takeIf { hidden in it } }
+            server.onServer { d -> d.focus(shown) }
+            waitFor { program.pump(); program.wmState(window)?.takeIf { it == NORMAL } }
+            waitFor { program.netWmState(window).takeIf { hidden !in it } }
+            assertTrue(server.onServer { d -> !d.isMinimized(shown) })
+        }
+    }
+
+    // As Wine does: it asks, then waits for WM_STATE (or _NET_WM_STATE) to change; until then
+    // its window stays minimized for the program — not drawn, deaf to keys, never resized.
+    @Test
+    fun `requests not done are answered with the state as it is`() = withX { server, xwayland, _ ->
+        // A director with no minimizing nor maximizing, as newm's.
+        server.onServer { d ->
+            d.director = object : WindowDirector {
+                override fun place(window: Window, now: Long) = WindowPlace(0.0, 0.0, 300.0, 200.0)
+                override fun requested(window: Window, request: WindowRequest, on: Boolean) = true
+            }
+        }
+        XProgram(xwayland.displayName).use { program ->
+            val window = program.window("game", RED, before = program::listen)
+            val shown = waitFor { server.onServer { d -> d.windows.firstOrNull { it.title == "game" } } }
+            waitFor { program.pump(); program.wmState(window)?.takeIf { it == NORMAL } }
+            val wmState = program.x.atom("WM_STATE")
+            val netWmState = program.x.atom("_NET_WM_STATE")
+            program.pump()
+            program.heard.clear()
+            program.ask(window, "WM_CHANGE_STATE", ICONIC)
+            waitFor { program.pump(); program.heard.takeIf { window to wmState in it } }
+            assertEquals(NORMAL, program.wmState(window), "still shown, and told so")
+            assertTrue(server.onServer { d -> !d.isMinimized(shown) })
+            program.heard.clear()
+            program.ask(window, "_NET_WM_STATE", 1, program.x.atom("_NET_WM_STATE_MAXIMIZED_VERT"), program.x.atom("_NET_WM_STATE_MAXIMIZED_HORZ"))
+            waitFor { program.pump(); program.heard.takeIf { window to netWmState in it } }
+            assertTrue(program.x.atom("_NET_WM_STATE_MAXIMIZED_VERT") !in program.netWmState(window), "not maximized, and told so")
+        }
+    }
+
+    @Test
+    fun `X11 windows have frame extents of none, also when asked before they are shown`() = withX { server, xwayland, _ ->
+        XProgram(xwayland.displayName).use { program ->
+            val extents = program.x.atom("_NET_FRAME_EXTENTS")
+            val supported = program.x.property(program.x.root, program.x.atom("_NET_SUPPORTED"))?.ints()?.toSet().orEmpty()
+            assertTrue(extents in supported && program.x.atom("_NET_REQUEST_FRAME_EXTENTS") in supported)
+            val shown = program.window("shown", RED)
+            waitFor { server.onServer { d -> d.windows.firstOrNull { it.title == "shown" } } }
+            assertContentEquals(intArrayOf(0, 0, 0, 0), program.x.property(shown, extents)?.ints())
+            // (Java asks before it maps its window, and waits for the answer.)
+            val asking = program.window("not shown yet", RED, map = false)
+            program.ask(asking, "_NET_REQUEST_FRAME_EXTENTS")
+            assertContentEquals(intArrayOf(0, 0, 0, 0), waitFor { program.x.property(asking, extents)?.ints() })
+        }
+    }
+
+    @Test
+    fun `a window kept in its place that asks for its own size again and again is answered less and less often`() = withX { server, xwayland, _ ->
+        XProgram(xwayland.displayName).use { program ->
+            // (Fullscreen: its size is the window manager's, as a tile's is.)
+            val window = program.window("old game", RED) { id ->
+                program.listen(id)
+                program.x.setProperty(id, program.x.atom("_NET_WM_STATE"), Xcb.XCB_ATOM_ATOM(), intArrayOf(program.x.atom("_NET_WM_STATE_FULLSCREEN")))
+            }
+            val shown = waitFor { server.onServer { d -> d.windows.firstOrNull { it.title == "old game" }?.takeIf { it.fullscreen } } }
+            waitFor { program.pump(); program.wmState(window) }
+            program.pump()
+            program.configured.clear()
+            // As a game that answers each size it is told with its own (here 640x480) does, as fast as it can.
+            val asked = 40
+            repeat(asked) { program.x.configure(window, Xcb.XCB_CONFIG_WINDOW_WIDTH() or Xcb.XCB_CONFIG_WINDOW_HEIGHT(), intArrayOf(640, 480)) }
+            program.x.flush()
+            val until = System.nanoTime() + 1_500_000_000
+            while (System.nanoTime() < until) {
+                program.pump()
+                Thread.sleep(10)
+            }
+            val answers = program.configured.filter { it.first == window }
+            assertTrue(answers.isNotEmpty(), "answered")
+            assertTrue(answers.size < asked, "not answered once each: ${answers.size} times for $asked")
+            // Its size stays the window manager's, and that is the last thing it heard.
+            val kept = server.onServer { shown.configuredSize }
+            assertEquals(kept, answers.last().second)
+        }
+    }
+
     // More than X takes in one request: it must go in pieces (INCR), streamed (8 MB is far more than is ever held).
     private fun bigText() = ByteArray(8_000_000) { ('a' + it % 26).code.toByte() }
 
@@ -294,7 +392,7 @@ class XwaylandTest {
         // A window painted [color]; a [menu] places itself and is not mapped yet; [before] runs before it is mapped.
         fun window(
             title: String, color: Int, x: Int = 0, y: Int = 0, width: Int = 300, height: Int = 200, menu: Boolean = false,
-            before: (Int) -> Unit = {},
+            map: Boolean = true, before: (Int) -> Unit = {},
         ): Int =
             Arena.ofConfined().use { arena ->
                 val id = this.x.newId()
@@ -304,10 +402,31 @@ class XwaylandTest {
                     Xcb.XCB_WINDOW_CLASS_INPUT_OUTPUT().toShort(), Xcb.XCB_COPY_FROM_PARENT().toInt(), mask, arena.allocateFrom(JAVA_INT, *values))
                 this.x.setText(id, Xcb.XCB_ATOM_WM_NAME(), Xcb.XCB_ATOM_STRING(), title)
                 before(id)
-                if (!menu) this.x.map(id)
+                if (!menu && map) this.x.map(id)
                 this.x.flush()
                 id
             }
+
+        // --- what a program hears of its window manager ------------------------------------
+
+        /** Property changes heard (window, atom) and ConfigureNotify events (window, its size). */
+        val heard = ArrayList<Pair<Int, Int>>()
+        val configured = ArrayList<Pair<Int, Pair<Int, Int>>>()
+
+        /** Hears [window]'s property changes and its configure events (before it is mapped). */
+        fun listen(window: Int) {
+            x.changeAttributes(window, Xcb.XCB_CW_EVENT_MASK(), intArrayOf(Xcb.XCB_EVENT_MASK_PROPERTY_CHANGE() or Xcb.XCB_EVENT_MASK_STRUCTURE_NOTIFY()))
+        }
+
+        /** Asks the window manager for something about [window], as Xlib's XIconifyWindow and EWMH do. */
+        fun ask(window: Int, message: String, vararg data: Int) {
+            x.sendClientMessage(window, x.atom(message), data, destination = x.root,
+                mask = Xcb.XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT() or Xcb.XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY())
+            x.flush()
+        }
+
+        fun wmState(window: Int): Int? = x.property(window, x.atom("WM_STATE"))?.ints()?.firstOrNull()
+        fun netWmState(window: Int): Set<Int> = x.property(window, x.atom("_NET_WM_STATE"))?.ints()?.toSet().orEmpty()
 
         // --- copy: we own CLIPBOARD and answer requests (in pieces when big) ---------------
 
@@ -385,10 +504,13 @@ class XwaylandTest {
                     else if (value.type == incr) receivingPieces = true
                     else { pasted.write(value.bytes); complete = true }
                 }
+                Xcb.XCB_CONFIGURE_NOTIFY() -> configured += xcb_configure_notify_event_t.window(event) to
+                    ((xcb_configure_notify_event_t.width(event).toInt() and 0xffff) to (xcb_configure_notify_event_t.height(event).toInt() and 0xffff))
                 Xcb.XCB_PROPERTY_NOTIFY() -> {
                     val window = xcb_property_notify_event_t.window(event)
                     val atom = xcb_property_notify_event_t.atom(event)
                     val state = xcb_property_notify_event_t.state(event).toInt()
+                    heard += window to atom
                     if (window == helper && atom == property && state == Xcb.XCB_PROPERTY_NEW_VALUE() && receivingPieces) {
                         val value = x.property(helper, property, maxBytes = 1 shl 24, delete = true) ?: return
                         if (value.bytes.isEmpty()) complete = true else pasted.write(value.bytes)
@@ -413,6 +535,8 @@ class XwaylandTest {
 
     private companion object {
         const val RED = 0xFFFF0000.toInt()
+        const val NORMAL = 1 // WM_STATE's NormalState
+        const val ICONIC = 3 // IconicState
         const val CW_BACK_PIXEL = 2 // XCB_CW_BACK_PIXEL
     }
 }
