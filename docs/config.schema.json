@@ -4844,7 +4844,7 @@
                 "description": "the program's path (\"/usr/bin/grim\") or name (\"grim\"), a regular expression"
               },
               "feature": {
-                "enum": ["screencopy", "window-list", "clipboard", "panels", "lock", "monitors", "gamma"],
+                "enum": ["screencopy", "window-list", "clipboard", "panels", "lock", "monitors", "gamma", "virtual-keyboard"],
                 "description": "what it wants"
               },
               "mode": {

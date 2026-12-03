@@ -182,8 +182,8 @@ val jextractXkb = tasks.register<JextractTask>("jextractXkb") {
     libraries = listOf("libxkbcommon.so.0")
     includes = listOf(
         "struct xkb_rule_names",
-        "function xkb_context_new", "function xkb_context_unref",
-        "function xkb_keymap_new_from_names", "function xkb_keymap_get_as_string", "function xkb_keymap_unref",
+        "function xkb_context_new", "function xkb_context_unref", "function xkb_context_set_log_level",
+        "function xkb_keymap_new_from_names", "function xkb_keymap_new_from_string", "function xkb_keymap_get_as_string", "function xkb_keymap_unref",
         "function xkb_keymap_num_layouts",
         "function xkb_state_new", "function xkb_state_unref", "function xkb_state_update_key",
         "function xkb_state_serialize_mods", "function xkb_state_serialize_layout",
@@ -193,7 +193,7 @@ val jextractXkb = tasks.register<JextractTask>("jextractXkb") {
         "constant XKB_KEYMAP_FORMAT_TEXT_V1", "constant XKB_KEY_DOWN", "constant XKB_KEY_UP",
         "constant XKB_STATE_MODS_DEPRESSED", "constant XKB_STATE_MODS_LATCHED",
         "constant XKB_STATE_MODS_LOCKED", "constant XKB_STATE_LAYOUT_EFFECTIVE",
-        "constant XKB_STATE_LAYOUT_LOCKED",
+        "constant XKB_STATE_LAYOUT_LOCKED", "constant XKB_LOG_LEVEL_CRITICAL",
     )
 }
 

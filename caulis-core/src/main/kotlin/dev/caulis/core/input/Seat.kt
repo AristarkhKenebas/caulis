@@ -48,6 +48,8 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
     private fun capabilities() = WlSeat.Capability.POINTER or WlSeat.Capability.KEYBOARD or (if (touchScreen) WlSeat.Capability.TOUCH else 0)
     private var keyboardState = keymap.newState()
     private val pressedKeys = LinkedHashSet<Int>()
+    private var typing: VirtualKeys? = null
+    private var typingClient: Client? = null
 
     /** The surface that receives key presses (a window or popup), or null. */
     var keyboardFocus: Surface? = null
@@ -226,6 +228,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
             id.requests = object : WlKeyboard.Requests {
                 override fun release(resource: WlKeyboard) {}
             }
+            if (id.client === typingClient) giveBackKeymap()
             sendKeymap(id)
             if (id.version >= 4) id.sendRepeatInfo(repeatRate, repeatDelay)
             // A keyboard created while its client already has focus starts focused.
@@ -328,6 +331,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
         }
         val surface = wanted?.takeIf(::allowed)
         if (old === surface) return
+        giveBackKeymap()
         focusLog.trace { "Keyboard: ${old?.roleObject ?: old} → ${surface?.roleObject ?: surface}" }
         keyboardFocus = surface
         if (old != null && old.resource.isAlive) {
@@ -349,6 +353,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
 
     /** A key was pressed or released ([evdevCode] = Linux key code, e.g. 30 for A). */
     fun key(timeMillis: Int, evdevCode: Int, pressed: Boolean) {
+        giveBackKeymap()
         if (pressed) pressedKeys += evdevCode else pressedKeys -= evdevCode
         val modifiersChanged = keyboardState.update(evdevCode, pressed)
         val focus = keyboardFocus?.takeIf(::allowed) ?: return
@@ -361,6 +366,70 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
         inputSent(focus.resource.client, serial)
     }
 
+    internal fun virtualKey(keys: VirtualKeys, timeMillis: Int, evdevCode: Int, pressed: Boolean) {
+        if (!pressed) {
+            if (!keys.held.remove(evdevCode)) return
+            deliverTyped(keys, typingClient.takeIf { typing === keys && it === focusedClient() }, timeMillis, evdevCode, false)
+            return
+        }
+        val client = focusedClient() ?: return
+        typeWith(keys, client)
+        if (!keys.held.add(evdevCode)) return
+        deliverTyped(keys, client, timeMillis, evdevCode, true)
+    }
+
+    internal fun virtualModifiers(keys: VirtualKeys, depressed: Int, latched: Int, locked: Int, group: Int) {
+        if (!keys.state.setMask(depressed, latched, locked, group) || typing !== keys) return
+        val client = typingClient?.takeIf { it === focusedClient() } ?: return
+        for (keyboard in keyboardsOf(client)) sendModifiers(keyboard)
+    }
+
+    internal fun dropVirtual(keys: VirtualKeys) {
+        if (typing === keys) giveBackKeymap()
+        keys.held.clear()
+    }
+
+    private fun focusedClient(): Client? = keyboardFocus?.takeIf(::allowed)?.resource?.client
+
+    private fun typeWith(keys: VirtualKeys, client: Client) {
+        if (typing === keys && typingClient === client) return
+        giveBackKeymap()
+        typing = keys
+        typingClient = client
+        for (keyboard in keyboardsOf(client)) {
+            keyboard.sendKeymap(WlKeyboard.KeymapFormat.XKB_V1, keys.keymap.shared.fd, keys.keymap.sharedSize)
+            sendModifiers(keyboard)
+        }
+    }
+
+    private fun giveBackKeymap() {
+        val keys = typing ?: return
+        val client = typingClient
+        val focused = client != null && client === focusedClient()
+        val time = (System.nanoTime() / 1_000_000).toInt()
+        for (code in keys.held.toList()) deliverTyped(keys, client.takeIf { focused }, time, code, false)
+        keys.held.clear()
+        typing = null
+        typingClient = null
+        if (client == null) return
+        for (keyboard in keyboardsOf(client)) {
+            sendKeymap(keyboard)
+            if (focused) sendModifiers(keyboard)
+        }
+    }
+
+    private fun deliverTyped(keys: VirtualKeys, client: Client?, timeMillis: Int, evdevCode: Int, pressed: Boolean) {
+        val modifiersChanged = keys.state.update(evdevCode, pressed)
+        if (client == null) return
+        val serial = display.nextSerial()
+        val state = if (pressed) WlKeyboard.KeyState.PRESSED else WlKeyboard.KeyState.RELEASED
+        for (keyboard in keyboardsOf(client)) {
+            keyboard.sendKey(serial, timeMillis, evdevCode, state)
+            if (modifiersChanged) sendModifiers(keyboard)
+        }
+        inputSent(client, serial)
+    }
+
     /**
      * Gives programs another keymap (other layouts, options): every keyboard gets it at once.
      * Num Lock and the layout in use stay as they were (the layout if the new keymap has it),
@@ -371,6 +440,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
     fun setKeymap(next: Keymap) {
         require(next.isOpen) { "The keymap was already closed" }
         if (next === keymap) return
+        giveBackKeymap()
         val before = keyboardState.modifiers
         val state = next.newState()
         // The keys held down now are held in the new state too (else their modifiers were lost
@@ -481,7 +551,7 @@ class Seat(internal val display: Display, keymap: Keymap) : AutoCloseable {
     }
 
     private fun sendModifiers(keyboard: WlKeyboard) {
-        val m = keyboardState.modifiers
+        val m = (typing?.takeIf { keyboard.client === typingClient }?.state ?: keyboardState).modifiers
         val serial = display.nextSerial()
         keyboard.sendModifiers(serial, m.depressed, m.latched, m.locked, m.group)
         // (Programs answer Ctrl+C with the serial of whatever came last: this too.)

@@ -343,6 +343,7 @@ internal class Running(
         }
         CursorShape(display, seat)
         shortcutsInhibit = dev.caulis.core.input.ShortcutsInhibit(display, seat)
+        dev.caulis.core.input.VirtualKeyboards(display, desktop).mayType = permissions::typingAllowed
         XdgOutputManager(display)
         ServerDecorations(display, desktop)
         dev.caulis.core.Dialogs(display, desktop)

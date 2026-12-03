@@ -214,6 +214,75 @@ public class Xkb extends Xkb$shared {
            throw new AssertionError("should not reach here", ex$);
         }
     }
+    private static final int XKB_LOG_LEVEL_CRITICAL = (int)10L;
+    /**
+     * {@snippet lang=c :
+     * enum xkb_log_level.XKB_LOG_LEVEL_CRITICAL = 10
+     * }
+     */
+    public static int XKB_LOG_LEVEL_CRITICAL() {
+        return XKB_LOG_LEVEL_CRITICAL;
+    }
+
+    private static class xkb_context_set_log_level {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
+            Xkb.C_POINTER,
+            Xkb.C_INT
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("xkb_context_set_log_level");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * void xkb_context_set_log_level(struct xkb_context *context, enum xkb_log_level level)
+     * }
+     */
+    public static FunctionDescriptor xkb_context_set_log_level$descriptor() {
+        return xkb_context_set_log_level.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * void xkb_context_set_log_level(struct xkb_context *context, enum xkb_log_level level)
+     * }
+     */
+    public static MethodHandle xkb_context_set_log_level$handle() {
+        return xkb_context_set_log_level.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * void xkb_context_set_log_level(struct xkb_context *context, enum xkb_log_level level)
+     * }
+     */
+    public static MemorySegment xkb_context_set_log_level$address() {
+        return xkb_context_set_log_level.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * void xkb_context_set_log_level(struct xkb_context *context, enum xkb_log_level level)
+     * }
+     */
+    public static void xkb_context_set_log_level(MemorySegment context, int level) {
+        var mh$ = xkb_context_set_log_level.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("xkb_context_set_log_level", context, level);
+            }
+            mh$.invokeExact(context, level);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
     private static final int XKB_KEYMAP_COMPILE_NO_FLAGS = (int)0L;
     /**
      * {@snippet lang=c :
@@ -288,6 +357,69 @@ public class Xkb extends Xkb$shared {
                 traceDowncall("xkb_keymap_new_from_names", context, names, flags);
             }
             return (MemorySegment)mh$.invokeExact(context, names, flags);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class xkb_keymap_new_from_string {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            Xkb.C_POINTER,
+            Xkb.C_POINTER,
+            Xkb.C_POINTER,
+            Xkb.C_INT,
+            Xkb.C_INT
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("xkb_keymap_new_from_string");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * struct xkb_keymap *xkb_keymap_new_from_string(struct xkb_context *context, const char *string, enum xkb_keymap_format format, enum xkb_keymap_compile_flags flags)
+     * }
+     */
+    public static FunctionDescriptor xkb_keymap_new_from_string$descriptor() {
+        return xkb_keymap_new_from_string.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * struct xkb_keymap *xkb_keymap_new_from_string(struct xkb_context *context, const char *string, enum xkb_keymap_format format, enum xkb_keymap_compile_flags flags)
+     * }
+     */
+    public static MethodHandle xkb_keymap_new_from_string$handle() {
+        return xkb_keymap_new_from_string.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * struct xkb_keymap *xkb_keymap_new_from_string(struct xkb_context *context, const char *string, enum xkb_keymap_format format, enum xkb_keymap_compile_flags flags)
+     * }
+     */
+    public static MemorySegment xkb_keymap_new_from_string$address() {
+        return xkb_keymap_new_from_string.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * struct xkb_keymap *xkb_keymap_new_from_string(struct xkb_context *context, const char *string, enum xkb_keymap_format format, enum xkb_keymap_compile_flags flags)
+     * }
+     */
+    public static MemorySegment xkb_keymap_new_from_string(MemorySegment context, MemorySegment string, int format, int flags) {
+        var mh$ = xkb_keymap_new_from_string.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("xkb_keymap_new_from_string", context, string, format, flags);
+            }
+            return (MemorySegment)mh$.invokeExact(context, string, format, flags);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
