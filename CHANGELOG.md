@@ -15,8 +15,11 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-03
+
 ### Added
 - Virtual keyboards (`zwp_virtual_keyboard_v1`, as wtype, wvkbd and other on-screen keyboards use), so a program can type exact text whatever the layout. It types with its own keymap, which only the program that has the keyboard is given; that program gets the real keymap back before the next real key and when the keyboard moves on. Typed keys go straight to the window: no binding of the compositor or of newm sees them. Nothing is typed while the screen is locked, and keys a virtual keyboard holds are let go when the window loses the keyboard, the screen locks or the program closes. A keymap is copied out of the program's file (at most 1 MiB), compiled with xkbcommon only once the program may type, and programs are sent Caulis' own sealed copy. The new permission `virtual-keyboard` decides who may type: unless a rule or default says `allow` or `deny`, the person is asked the first time a program makes a virtual keyboard, and keys sent before the answer are dropped.
+- X11 windows have `_NET_FRAME_EXTENTS` (all 0: the compositor's title bars are drawn outside X), set when they are mapped and when a program asks (`_NET_REQUEST_FRAME_EXTENTS`, as Java's and GTK's do before showing a window); both are in `_NET_SUPPORTED`.
 
 ### Fixed
 - A D-Bus message was kept whole however big it was (the bus lets one be 128 MiB), so one sandboxed program allowed to send notifications could run the compositor out of memory. A message over 24 MiB is now dropped as it comes in, never kept: a call gets `org.freedesktop.DBus.Error.LimitsExceeded` back, a reply reaches its caller as that error, and the connection goes on.
@@ -30,9 +33,6 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 - An X11 program that asked to be minimized when that was not done (a rule's `ignore(WindowRequest.MINIMIZE)`, or a `WindowDirector` without minimizing, as newm's) was never answered. Wine waits for that answer: its window stayed minimized for the program for good, so the game in it stopped drawing (it looked frozen, or gone), took no keys and never followed a new size of its window. The program is now told its window is shown (WM_STATE stays NormalState), and Wine brings it back at once. Old games ask this whenever they lose the keyboard.
 - An X11 program's `_NET_WM_STATE` request (fullscreen, maximized, hidden) that changed nothing — refused, left to a `WindowDirector`, or so already — was sometimes not answered, and Wine then took no new size or state of its window from the compositor. Every such request is now answered with the states as they are.
 - A tiled, maximized or fullscreen X11 window whose program answers every size it is given by asking for its own again (an old game keeping 800x600) went round with the compositor as fast as both could, and froze. After ten such requests with less than a second between them, the program is answered at most twice a second, until it stops for a second.
-
-### Added
-- X11 windows have `_NET_FRAME_EXTENTS` (all 0: the compositor's title bars are drawn outside X), set when they are mapped and when a program asks (`_NET_REQUEST_FRAME_EXTENTS`, as Java's and GTK's do before showing a window); both are in `_NET_SUPPORTED`.
 
 ## [0.1.12] - 2026-11-01
 
@@ -533,7 +533,8 @@ The first release on Maven Central.
 - A project template (`templates/new-compositor.sh`), examples, a getting-started guide, API docs,
   a Nix flake with NixOS and Home Manager modules.
 
-[Unreleased]: https://github.com/AristarkhKenebas/caulis/compare/v0.1.12...HEAD
+[Unreleased]: https://github.com/AristarkhKenebas/caulis/compare/v0.1.13...HEAD
+[0.1.13]: https://github.com/AristarkhKenebas/caulis/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/AristarkhKenebas/caulis/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/AristarkhKenebas/caulis/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/AristarkhKenebas/caulis/compare/v0.1.9...v0.1.10
