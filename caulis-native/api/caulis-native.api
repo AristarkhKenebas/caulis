@@ -41,12 +41,14 @@ public final class dev/caulis/event/EventLoop$Timer {
 public final class dev/caulis/event/Watchdog : java/lang/AutoCloseable {
 	public static final field Companion Ldev/caulis/event/Watchdog$Companion;
 	public static final field EXIT_STUCK I
-	public fun <init> (Ldev/caulis/event/EventLoop;Ljava/lang/Thread;JJLkotlin/jvm/functions/Function0;)V
-	public synthetic fun <init> (Ldev/caulis/event/EventLoop;Ljava/lang/Thread;JJLkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ldev/caulis/event/EventLoop;Ljava/lang/Thread;JJJLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Ldev/caulis/event/EventLoop;Ljava/lang/Thread;JJJLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun close ()V
 }
 
 public final class dev/caulis/event/Watchdog$Companion {
+	public final fun memoryPressed ()Z
+	public final fun pressed (Ljava/lang/String;)Z
 }
 
 public final class dev/caulis/ffi/ChildProcess$Companion {
@@ -154,8 +156,10 @@ public final class dev/caulis/ffi/UnixListener$Companion {
 }
 
 public final class dev/caulis/ffi/UnixSocket$Companion {
-	public final fun connect (Ljava/nio/file/Path;)Ldev/caulis/ffi/UnixSocket;
-	public final fun pair ()Lkotlin/Pair;
+	public final fun connect (Ljava/nio/file/Path;I)Ldev/caulis/ffi/UnixSocket;
+	public static synthetic fun connect$default (Ldev/caulis/ffi/UnixSocket$Companion;Ljava/nio/file/Path;IILjava/lang/Object;)Ldev/caulis/ffi/UnixSocket;
+	public final fun pair (I)Lkotlin/Pair;
+	public static synthetic fun pair$default (Ldev/caulis/ffi/UnixSocket$Companion;IILjava/lang/Object;)Lkotlin/Pair;
 }
 
 public final class dev/caulis/ffi/UnixSocket$Credentials {

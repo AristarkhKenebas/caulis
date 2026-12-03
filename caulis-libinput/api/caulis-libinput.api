@@ -22,6 +22,7 @@ public final class dev/caulis/core/libinput/InputDevice$Kind : java/lang/Enum {
 public final class dev/caulis/core/libinput/InputDevices : java/lang/AutoCloseable {
 	public fun <init> (Ldev/caulis/event/EventLoop;Ldev/caulis/core/session/Session;)V
 	public fun close ()V
+	public final fun detach ()V
 	public final fun getEarlyPointer ()Ldev/caulis/core/input/EarlyPointer;
 	public final fun getHasTouchScreen ()Z
 	public final fun getHasTouchpad ()Z
