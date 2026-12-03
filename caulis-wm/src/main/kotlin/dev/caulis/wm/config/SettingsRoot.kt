@@ -432,7 +432,7 @@ internal object SettingsRoot {
                                     listOf(
                                         Field("program", TextType("a regular expression"), "the program's path (\"/usr/bin/grim\") or name (\"grim\"), a regular expression", required = true),
                                         Field("feature", ChoiceType(dev.caulis.wm.Permissions.FEATURES), "what it wants", required = true),
-                                        Field("mode", ChoiceType(listOf("allow", "ask", "deny")), "allow, ask (screencopy only) or deny", required = true),
+                                        Field("mode", ChoiceType(listOf("allow", "ask", "deny")), "allow, ask (screencopy and virtual-keyboard only) or deny", required = true),
                                     ),
                                     "a permission rule",
                                 ),

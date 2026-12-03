@@ -4849,7 +4849,7 @@
               },
               "mode": {
                 "enum": ["allow", "ask", "deny"],
-                "description": "allow, ask (screencopy only) or deny"
+                "description": "allow, ask (screencopy and virtual-keyboard only) or deny"
               }
             },
             "required": ["program", "feature", "mode"]
