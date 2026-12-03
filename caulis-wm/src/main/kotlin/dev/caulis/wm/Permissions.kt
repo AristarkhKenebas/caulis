@@ -121,12 +121,14 @@ class Permissions {
          * The features: screen pictures and recordings, the list of windows (docks, taskbars),
          * the clipboard of others (clipboard managers), panels (bars, docks, wallpapers,
          * launchers), locking the screen, arranging and switching monitors, the colour
-         * (gamma) of monitors (night light programs).
+         * (gamma) of monitors (night light programs), pressing keys as a keyboard would
+         * (on-screen keyboards, wtype, macro keys: asked about unless a rule or default says
+         * otherwise).
          */
-        val FEATURES: List<String> = listOf("screencopy", "window-list", "clipboard", "panels", "lock", "monitors", "gamma")
+        val FEATURES: List<String> = listOf("screencopy", "window-list", "clipboard", "panels", "lock", "monitors", "gamma", "virtual-keyboard")
 
         /** The features "ask" fits (asked when used, not when the program connects). */
-        val ASKABLE: Set<String> = setOf("screencopy")
+        val ASKABLE: Set<String> = setOf("screencopy", "virtual-keyboard")
     }
 }
 
@@ -177,6 +179,16 @@ internal class PermissionKeeper(
     }
 
     /** Whether the person is being asked about [client] and [feature] right now. */
+    fun typingAllowed(client: dev.caulis.protocol.Client): Boolean {
+        val feature = "virtual-keyboard"
+        val path = pathOf(client.pid) ?: client.program
+        return when (config().permissions.modeOf(path, client.program, feature) ?: PermissionMode.ASK) {
+            PermissionMode.ALLOW -> true
+            PermissionMode.DENY -> false
+            PermissionMode.ASK -> processOf(client.pid) != null && (answerOf(client, path, feature) ?: false.also { ask(client, path, feature) })
+        }
+    }
+
     fun asking(client: dev.caulis.protocol.Client, feature: String): Boolean =
         asked.isNotEmpty() && processOf(client.pid)?.let { (it to feature) in asked } == true
 

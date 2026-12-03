@@ -15,6 +15,9 @@ The entries up to 0.1.4 were written afterwards from the Git history and the rel
 
 ## [Unreleased]
 
+### Added
+- Virtual keyboards (`zwp_virtual_keyboard_v1`, as wtype, wvkbd and other on-screen keyboards use), so a program can type exact text whatever the layout. It types with its own keymap, which only the program that has the keyboard is given; that program gets the real keymap back before the next real key and when the keyboard moves on. Typed keys go straight to the window: no binding of the compositor or of newm sees them. Nothing is typed while the screen is locked, and keys a virtual keyboard holds are let go when the window loses the keyboard, the screen locks or the program closes. A keymap is copied out of the program's file (at most 1 MiB), compiled with xkbcommon only once the program may type, and programs are sent Caulis' own sealed copy. The new permission `virtual-keyboard` decides who may type: unless a rule or default says `allow` or `deny`, the person is asked the first time a program makes a virtual keyboard, and keys sent before the answer are dropped.
+
 ### Fixed
 - A D-Bus message was kept whole however big it was (the bus lets one be 128 MiB), so one sandboxed program allowed to send notifications could run the compositor out of memory. A message over 24 MiB is now dropped as it comes in, never kept: a call gets `org.freedesktop.DBus.Error.LimitsExceeded` back, a reply reaches its caller as that error, and the connection goes on.
 - Any program on the session bus could cut Caulis off the bus for good by sending it a message with more than 28 file descriptors: the bus connection now takes as many as the kernel lets one message carry (253, `UnixSocket.MOST_FDS`).

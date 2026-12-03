@@ -1537,6 +1537,39 @@ public final class dev/caulis/protocol/client/viewporter/WpViewporter$Error {
 	public static final field VIEWPORT_EXISTS I
 }
 
+public final class dev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1 : dev/caulis/protocol/client/Proxy {
+	public static final field Companion Ldev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Companion;
+	public final fun createVirtualKeyboard (Ldev/caulis/protocol/client/wayland/WlSeat;)Ldev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1;
+	public fun getType ()Ldev/caulis/protocol/client/ProxyType;
+}
+
+public final class dev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Companion : dev/caulis/protocol/client/ProxyType {
+	public synthetic fun create$io_github_aristarkhkenebas_caulis_protocol (Ldev/caulis/protocol/client/Connection;II)Ldev/caulis/protocol/client/Proxy;
+}
+
+public final class dev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Error {
+	public static final field INSTANCE Ldev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Error;
+	public static final field UNAUTHORIZED I
+}
+
+public final class dev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1 : dev/caulis/protocol/client/Proxy {
+	public static final field Companion Ldev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Companion;
+	public final fun destroy ()V
+	public fun getType ()Ldev/caulis/protocol/client/ProxyType;
+	public final fun key (III)V
+	public final fun keymap (ILdev/caulis/ffi/Fd;I)V
+	public final fun modifiers (IIII)V
+}
+
+public final class dev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Companion : dev/caulis/protocol/client/ProxyType {
+	public synthetic fun create$io_github_aristarkhkenebas_caulis_protocol (Ldev/caulis/protocol/client/Connection;II)Ldev/caulis/protocol/client/Proxy;
+}
+
+public final class dev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Error {
+	public static final field INSTANCE Ldev/caulis/protocol/client/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Error;
+	public static final field NO_KEYMAP I
+}
+
 public final class dev/caulis/protocol/client/wayland/WlBuffer : dev/caulis/protocol/client/Proxy {
 	public static final field Companion Ldev/caulis/protocol/client/wayland/WlBuffer$Companion;
 	public final fun destroy ()V
@@ -4684,6 +4717,49 @@ public final class dev/caulis/protocol/viewporter/WpViewporter$Error {
 public abstract interface class dev/caulis/protocol/viewporter/WpViewporter$Requests {
 	public abstract fun destroy (Ldev/caulis/protocol/viewporter/WpViewporter;)V
 	public abstract fun getViewport (Ldev/caulis/protocol/viewporter/WpViewporter;Ldev/caulis/protocol/viewporter/WpViewport;Ldev/caulis/protocol/wayland/WlSurface;)V
+}
+
+public final class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1 : dev/caulis/protocol/Resource {
+	public static final field Companion Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Companion;
+	public final fun getRequests ()Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Requests;
+	public fun getType ()Ldev/caulis/protocol/ResourceType;
+	public final fun setRequests (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Requests;)V
+}
+
+public final class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Companion : dev/caulis/protocol/ResourceType {
+	public synthetic fun create$io_github_aristarkhkenebas_caulis_protocol (Ldev/caulis/protocol/Client;II)Ldev/caulis/protocol/Resource;
+}
+
+public final class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Error {
+	public static final field INSTANCE Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Error;
+	public static final field UNAUTHORIZED I
+}
+
+public abstract interface class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1$Requests {
+	public abstract fun createVirtualKeyboard (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardManagerV1;Ldev/caulis/protocol/wayland/WlSeat;Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1;)V
+}
+
+public final class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1 : dev/caulis/protocol/Resource {
+	public static final field Companion Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Companion;
+	public final fun getRequests ()Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Requests;
+	public fun getType ()Ldev/caulis/protocol/ResourceType;
+	public final fun setRequests (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Requests;)V
+}
+
+public final class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Companion : dev/caulis/protocol/ResourceType {
+	public synthetic fun create$io_github_aristarkhkenebas_caulis_protocol (Ldev/caulis/protocol/Client;II)Ldev/caulis/protocol/Resource;
+}
+
+public final class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Error {
+	public static final field INSTANCE Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Error;
+	public static final field NO_KEYMAP I
+}
+
+public abstract interface class dev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1$Requests {
+	public abstract fun destroy (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1;)V
+	public abstract fun key (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1;III)V
+	public abstract fun keymap (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1;ILdev/caulis/ffi/Fd;I)V
+	public abstract fun modifiers (Ldev/caulis/protocol/virtualkeyboardunstablev1/ZwpVirtualKeyboardV1;IIII)V
 }
 
 public final class dev/caulis/protocol/wayland/WlBuffer : dev/caulis/protocol/Resource {

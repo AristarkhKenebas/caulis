@@ -1454,7 +1454,7 @@ bindingModifiers = BindingModifiers.XKB       // caps:super and the like count i
 bindingsUseFirstLatinLayout = true            // Super+D follows the layout; on Russian the key of D in the first Latin one (false: physical keys)
 windowListPrograms = mutableSetOf("waybar")   // only these see the window list (default: privileged programs)
 permissions {                                 // as Hyprland's permissions: by the program's path or name (regular expressions)
-    rule("/usr/bin/grim", "screencopy", "allow")  // features: screencopy, window-list, clipboard, panels, lock, monitors, gamma
+    rule("/usr/bin/grim", "screencopy", "allow")  // features: screencopy, window-list, clipboard, panels, lock, monitors, gamma, virtual-keyboard
     rule("wf-recorder", "screencopy", "ask")       // ask (screencopy only): its pictures wait for askPermission's answer
     default("clipboard", "deny")                   // no rule for a program: this (none: privilegedClients decides)
 }

@@ -3573,6 +3573,20 @@ public final class dev/caulis/core/input/Tablets {
 public final class dev/caulis/core/input/Tablets$Companion {
 }
 
+public final class dev/caulis/core/input/VirtualKeyboards {
+	public static final field Companion Ldev/caulis/core/input/VirtualKeyboards$Companion;
+	public static final field FEATURE Ljava/lang/String;
+	public static final field MOST_KEYMAP_BYTES I
+	public static final field MOST_KEY_CODE I
+	public static final field VERSION I
+	public fun <init> (Ldev/caulis/protocol/Display;Ldev/caulis/core/Desktop;)V
+	public final fun getMayType ()Lkotlin/jvm/functions/Function1;
+	public final fun setMayType (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class dev/caulis/core/input/VirtualKeyboards$Companion {
+}
+
 public final class dev/caulis/core/nested/NestedWindow : java/lang/AutoCloseable {
 	public static final field Companion Ldev/caulis/core/nested/NestedWindow$Companion;
 	public static final field DEFAULT_HEIGHT I

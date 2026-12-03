@@ -85,6 +85,20 @@ class Keymap private constructor(
             }
             return Keymap(context, keymap)
         }
+
+        internal fun fromText(text: String): Keymap? {
+            val context = Xkb.xkb_context_new(Xkb.XKB_CONTEXT_NO_FLAGS())
+            check(context != MemorySegment.NULL) { "xkb_context_new failed" }
+            Xkb.xkb_context_set_log_level(context, Xkb.XKB_LOG_LEVEL_CRITICAL())
+            val keymap = Arena.ofConfined().use { arena ->
+                Xkb.xkb_keymap_new_from_string(context, arena.allocateFrom(text), Xkb.XKB_KEYMAP_FORMAT_TEXT_V1(), Xkb.XKB_KEYMAP_COMPILE_NO_FLAGS())
+            }
+            if (keymap == MemorySegment.NULL) {
+                Xkb.xkb_context_unref(context)
+                return null
+            }
+            return Keymap(context, keymap)
+        }
     }
 }
 
@@ -123,6 +137,11 @@ class KeyboardState internal constructor(
     fun setLocks(locked: Int, layout: Int): Boolean {
         val m = modifiers
         Xkb.xkb_state_update_mask(state, m.depressed, m.latched, locked, 0, 0, layout)
+        return readModifiers()
+    }
+
+    internal fun setMask(depressed: Int, latched: Int, locked: Int, layout: Int): Boolean {
+        Xkb.xkb_state_update_mask(state, depressed, latched, locked, 0, 0, layout)
         return readModifiers()
     }
 
