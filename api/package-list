@@ -53,6 +53,7 @@ dev.caulis.protocol.client.relativepointerunstablev1
 dev.caulis.protocol.client.serverdecoration
 dev.caulis.protocol.client.tabletv2
 dev.caulis.protocol.client.viewporter
+dev.caulis.protocol.client.virtualkeyboardunstablev1
 dev.caulis.protocol.client.wayland
 dev.caulis.protocol.client.wlrdatacontrolunstablev1
 dev.caulis.protocol.client.wlrforeigntoplevelmanagementunstablev1
@@ -86,6 +87,7 @@ dev.caulis.protocol.relativepointerunstablev1
 dev.caulis.protocol.serverdecoration
 dev.caulis.protocol.tabletv2
 dev.caulis.protocol.viewporter
+dev.caulis.protocol.virtualkeyboardunstablev1
 dev.caulis.protocol.wayland
 dev.caulis.protocol.wlrdatacontrolunstablev1
 dev.caulis.protocol.wlrforeigntoplevelmanagementunstablev1
