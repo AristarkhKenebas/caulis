@@ -3540,6 +3540,8 @@ public final class dev/caulis/core/input/Seat : java/lang/AutoCloseable {
 }
 
 public final class dev/caulis/core/input/Seat$Companion {
+	public final fun getREPEAT_DELAYS ()Lkotlin/ranges/IntRange;
+	public final fun getREPEAT_RATES ()Lkotlin/ranges/IntRange;
 }
 
 public final class dev/caulis/core/input/ShortcutsInhibit {
