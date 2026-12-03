@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-render",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-native",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-geometry",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-render-0.1.13.jar",
+          "url": "caulis-render-0.1.13.jar",
+          "size": 162531,
+          "sha512": "5135ad772bd3d0556266497fac8d2d61ca8facc23fd5b152d17bbca6a63aaa26a59dcc8062ac0b4aa97a579166b914ef7889abab1c088ee8050a11b02298a395",
+          "sha256": "598d5be6f5bf0f61830fc5f97b0e2d610367aa2811aa14e230b33f6e1abcad0b",
+          "sha1": "5d90e45b84e062ad7c85471299fd579fb03e358b",
+          "md5": "6ef6d3c3c285933b250d8b3833d5e1f1"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-native",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-geometry",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-render-0.1.13.jar",
+          "url": "caulis-render-0.1.13.jar",
+          "size": 162531,
+          "sha512": "5135ad772bd3d0556266497fac8d2d61ca8facc23fd5b152d17bbca6a63aaa26a59dcc8062ac0b4aa97a579166b914ef7889abab1c088ee8050a11b02298a395",
+          "sha256": "598d5be6f5bf0f61830fc5f97b0e2d610367aa2811aa14e230b33f6e1abcad0b",
+          "sha1": "5d90e45b84e062ad7c85471299fd579fb03e358b",
+          "md5": "6ef6d3c3c285933b250d8b3833d5e1f1"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-render-0.1.13-sources.jar",
+          "url": "caulis-render-0.1.13-sources.jar",
+          "size": 45926,
+          "sha512": "8ccce6ddc3884ce7737470b0c15aec91ac8b294267e2d8000f6d0252be2e3e0e81decc2a1a54d2b57380366cace409d40b48dce5568c15eb4aeb1f3ea373b76b",
+          "sha256": "440695b507e30ed561ee35ce8736e7de79e79d75d0e4a3475106d917dda3d75d",
+          "sha1": "dab5f19286bf9580ed4bcbed5b62413a25af7f9e",
+          "md5": "1eeea8193a99df193e5727d089edb1e9"
+        }
+      ]
+    }
+  ]
+}

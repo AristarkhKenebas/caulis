@@ -1,0 +1,123 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-lua",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-wm",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-lua-0.1.13.jar",
+          "url": "caulis-lua-0.1.13.jar",
+          "size": 106901,
+          "sha512": "309e2bc36138ac550c1bd6b112457450c17754c21d938cb86864d8b42f52be6b902be1e9784918e6ad67c84a8bd10979b602e28a61f0f5b346a220b04e7e8e0f",
+          "sha256": "b8a524dfaebb47b668372e432b671dba4c8c1c06b9b36800e03db56b800e3c6d",
+          "sha1": "d914dbe4517d3425e15c688cbcf534e12117b5ea",
+          "md5": "c5cf26d10e2a2e1f60e5aebbcab9f92d"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.luaj",
+          "module": "luaj-jse",
+          "version": {
+            "requires": "3.0.1"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-wm",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-lua-0.1.13.jar",
+          "url": "caulis-lua-0.1.13.jar",
+          "size": 106901,
+          "sha512": "309e2bc36138ac550c1bd6b112457450c17754c21d938cb86864d8b42f52be6b902be1e9784918e6ad67c84a8bd10979b602e28a61f0f5b346a220b04e7e8e0f",
+          "sha256": "b8a524dfaebb47b668372e432b671dba4c8c1c06b9b36800e03db56b800e3c6d",
+          "sha1": "d914dbe4517d3425e15c688cbcf534e12117b5ea",
+          "md5": "c5cf26d10e2a2e1f60e5aebbcab9f92d"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-lua-0.1.13-sources.jar",
+          "url": "caulis-lua-0.1.13-sources.jar",
+          "size": 31410,
+          "sha512": "3955217e7c0abb16229a3b4a14af74c69a4d72819459e9b02b2783c55d68a564b60e9046b5e1c86ad08b42a65e7588197457408a0769a46a5118301e35aaff7c",
+          "sha256": "79276d777321cbc675c4f10f466cb4f54eaf0610e3f3132236041deb2289be22",
+          "sha1": "607980729555599445d50cb768028537d13d8be1",
+          "md5": "b53eab237a0653ef9c3038ca4b758e06"
+        }
+      ]
+    }
+  ]
+}

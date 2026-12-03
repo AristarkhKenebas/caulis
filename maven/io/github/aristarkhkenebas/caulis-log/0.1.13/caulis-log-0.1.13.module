@@ -1,0 +1,102 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-log",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-log-0.1.13.jar",
+          "url": "caulis-log-0.1.13.jar",
+          "size": 49556,
+          "sha512": "61551642861e14df345d528560ed3d37f572df25962a73ea5efe1351b5c96ced5bb46e5456b4fdaaa0395c962e4ba05b5675de2d4a8e6867b6c7ff968b97d8c5",
+          "sha256": "7cf58a25e8974479d81a4d8c57b85a142ceb3f3f41cf2e575ab79274c5fa1f92",
+          "sha1": "77935a653e7d785db02b1b5b46f6cdf577db54e0",
+          "md5": "3007f4334df3d35a946dfcf66b403016"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-log-0.1.13.jar",
+          "url": "caulis-log-0.1.13.jar",
+          "size": 49556,
+          "sha512": "61551642861e14df345d528560ed3d37f572df25962a73ea5efe1351b5c96ced5bb46e5456b4fdaaa0395c962e4ba05b5675de2d4a8e6867b6c7ff968b97d8c5",
+          "sha256": "7cf58a25e8974479d81a4d8c57b85a142ceb3f3f41cf2e575ab79274c5fa1f92",
+          "sha1": "77935a653e7d785db02b1b5b46f6cdf577db54e0",
+          "md5": "3007f4334df3d35a946dfcf66b403016"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-log-0.1.13-sources.jar",
+          "url": "caulis-log-0.1.13-sources.jar",
+          "size": 20792,
+          "sha512": "7ebd89d8cbf95c4436ae01faea3848765dc968b9b77a3fe69d7422b479060f59507343b9ada305eca44333a87ecdaeb6f78a202d92018b63a42cf5559f3d2e9e",
+          "sha256": "d89fe8a04a8326d05a29d1fb52e11c6ee20d634aab14e4c2f63ff0df14d5a4b0",
+          "sha1": "15bf529da593eaa852fbcba187e88c8660006b38",
+          "md5": "ffef034ec4fc061905e19c97acf44cdf"
+        }
+      ]
+    }
+  ]
+}

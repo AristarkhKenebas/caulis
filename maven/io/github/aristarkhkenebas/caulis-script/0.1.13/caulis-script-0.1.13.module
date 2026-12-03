@@ -1,0 +1,151 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-script",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-wm",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-scripting-common",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-scripting-jvm",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-script-0.1.13.jar",
+          "url": "caulis-script-0.1.13.jar",
+          "size": 38895,
+          "sha512": "5bbeb44ba849d60fcd2b0941a9b6c7b506ac47425bfe2bea2a4304c4bd0ad9bd0eda0278e2dd3a6a1109213c62d5f688b830b68cda769f1ffb936db142ba8f01",
+          "sha256": "98e8a2aa31c75a6cf7b013ada3ce78d11f84316cb93f43d5e61354f8a67964d6",
+          "sha1": "16e8132f1adc214199223e8321bbc017e9430dcd",
+          "md5": "0695d48c302a0ba2c8a647ba36003c07"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-scripting-jvm-host",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-wm",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-scripting-common",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-scripting-jvm",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-script-0.1.13.jar",
+          "url": "caulis-script-0.1.13.jar",
+          "size": 38895,
+          "sha512": "5bbeb44ba849d60fcd2b0941a9b6c7b506ac47425bfe2bea2a4304c4bd0ad9bd0eda0278e2dd3a6a1109213c62d5f688b830b68cda769f1ffb936db142ba8f01",
+          "sha256": "98e8a2aa31c75a6cf7b013ada3ce78d11f84316cb93f43d5e61354f8a67964d6",
+          "sha1": "16e8132f1adc214199223e8321bbc017e9430dcd",
+          "md5": "0695d48c302a0ba2c8a647ba36003c07"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-script-0.1.13-sources.jar",
+          "url": "caulis-script-0.1.13-sources.jar",
+          "size": 12967,
+          "sha512": "637baff1948e73dd0240dec9745299d06b8511494e464cbd847888e27699525f296eb427a59f3dcf891281fe70ff390ae30a33ba871dc470ef2ee0c64c2dd645",
+          "sha256": "cb3f004881af3b36301e88f872467e32d519506e3d8f4b9f85e79abe3b3cd084",
+          "sha1": "d649657963666b2ced229f08263a0402c9d06e67",
+          "md5": "3900257aee402a4d9c84976fb8736cb3"
+        }
+      ]
+    }
+  ]
+}

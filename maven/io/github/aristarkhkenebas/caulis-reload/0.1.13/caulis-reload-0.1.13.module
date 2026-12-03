@@ -1,0 +1,137 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-reload",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-wm",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-reload-0.1.13.jar",
+          "url": "caulis-reload-0.1.13.jar",
+          "size": 41846,
+          "sha512": "5b81422d817b469ef05b3b319304c9df30a158dde8e511583353ef26bd86d3b3868deb31ab9b6ba297892c3f4f833672ddc09b7c1b274856b6b15f7c72d8d3c5",
+          "sha256": "fb7cee4fba2579fbf1bfc58e9fb5a9f9aa017e4d6a238e0b375942ea75cc911a",
+          "sha1": "6b9ef3834165c6ec4b8517f315e230944125a7a7",
+          "md5": "6d101ac5ec578c1f308fd13af23a4a02"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-compiler-embeddable",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-build-tools-api",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-wm",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-build-tools-impl",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-reload-0.1.13.jar",
+          "url": "caulis-reload-0.1.13.jar",
+          "size": 41846,
+          "sha512": "5b81422d817b469ef05b3b319304c9df30a158dde8e511583353ef26bd86d3b3868deb31ab9b6ba297892c3f4f833672ddc09b7c1b274856b6b15f7c72d8d3c5",
+          "sha256": "fb7cee4fba2579fbf1bfc58e9fb5a9f9aa017e4d6a238e0b375942ea75cc911a",
+          "sha1": "6b9ef3834165c6ec4b8517f315e230944125a7a7",
+          "md5": "6d101ac5ec578c1f308fd13af23a4a02"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-reload-0.1.13-sources.jar",
+          "url": "caulis-reload-0.1.13-sources.jar",
+          "size": 14360,
+          "sha512": "86481534f6f61a06da91282455daa5dc0c734477367838d77e11f5483190c2e3b6bc597938d397ea97c5edb3e99c7b1d777d8f2028372219f5f4701ee2dc1780",
+          "sha256": "bbe52dddf0e8c5e3ef7e7136bcc5b4306acd9e62f60cbe9c155691a20bd42da2",
+          "sha1": "7eb25dbd4da8205f911d117f6f52fb290d7fcb59",
+          "md5": "ffe2c35b5c0c5c04f6bdd002541d5950"
+        }
+      ]
+    }
+  ]
+}

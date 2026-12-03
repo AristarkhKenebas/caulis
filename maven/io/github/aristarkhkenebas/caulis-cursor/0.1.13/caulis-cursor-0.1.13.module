@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-cursor",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-log",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-cursor-0.1.13.jar",
+          "url": "caulis-cursor-0.1.13.jar",
+          "size": 770142,
+          "sha512": "a58d0f4099327b74654ee0872b05648eb0d4707e9e0c9dd197efcfa55c422ee059cb09477ae7e0ed5bbd0ef1da5da15b10f32a81ba8bb2ff368658350500367a",
+          "sha256": "a1ca7247fa275d92c16c851787c6a58be324e77ea314b45e87f3d8445b315850",
+          "sha1": "0d3f3faee7fb50461f660376c816f960cb08e832",
+          "md5": "5ec7fa2205a134bfd0fd3249b5678fbc"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-log",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-cursor-0.1.13.jar",
+          "url": "caulis-cursor-0.1.13.jar",
+          "size": 770142,
+          "sha512": "a58d0f4099327b74654ee0872b05648eb0d4707e9e0c9dd197efcfa55c422ee059cb09477ae7e0ed5bbd0ef1da5da15b10f32a81ba8bb2ff368658350500367a",
+          "sha256": "a1ca7247fa275d92c16c851787c6a58be324e77ea314b45e87f3d8445b315850",
+          "sha1": "0d3f3faee7fb50461f660376c816f960cb08e832",
+          "md5": "5ec7fa2205a134bfd0fd3249b5678fbc"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-cursor-0.1.13-sources.jar",
+          "url": "caulis-cursor-0.1.13-sources.jar",
+          "size": 739451,
+          "sha512": "45d58cecc9345c232af906d234ae77b6f2da16c19058797a74feb74018e88b6cd627d59bce5a607d91f36a6261e4236cd293439e39e147a58762daa9f2fd81bb",
+          "sha256": "9644382142fc0763da1208885d740ae477b8b333dafe083f555203abfcc2eec5",
+          "sha1": "22b2aa3571bdf40bc85287af2cea2ff1f99ace9c",
+          "md5": "739283c85d9f3df60f2e3fa25920826b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-geometry",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-geometry-0.1.13.jar",
+          "url": "caulis-geometry-0.1.13.jar",
+          "size": 10539,
+          "sha512": "c268aff36fb9ba52221ab1c96137644c291e871396ff23a35356e73025f81dca15f7cb10334c8d6255ede6b8cbcb8a4d9ce45593baa6699a959e99a5cff60bde",
+          "sha256": "f4bbd8422012f6f3d278bb1320ad916dd38b05fc77dc5725eb942d50525cb440",
+          "sha1": "2ec3a5fd7f0d671d7d824c518b3b6b380cf2d94f",
+          "md5": "31f93a344eaef4df1bca4031c27f65e6"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-geometry-0.1.13.jar",
+          "url": "caulis-geometry-0.1.13.jar",
+          "size": 10539,
+          "sha512": "c268aff36fb9ba52221ab1c96137644c291e871396ff23a35356e73025f81dca15f7cb10334c8d6255ede6b8cbcb8a4d9ce45593baa6699a959e99a5cff60bde",
+          "sha256": "f4bbd8422012f6f3d278bb1320ad916dd38b05fc77dc5725eb942d50525cb440",
+          "sha1": "2ec3a5fd7f0d671d7d824c518b3b6b380cf2d94f",
+          "md5": "31f93a344eaef4df1bca4031c27f65e6"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-geometry-0.1.13-sources.jar",
+          "url": "caulis-geometry-0.1.13-sources.jar",
+          "size": 7995,
+          "sha512": "3e98e917e4670d881c8f2b90ad4d5df8f92d3b9dd16e58df0501f3d2c91e5baeecbfa06b5ec44d59e2ab6a5478e3f4f14ccb37c189db501ed67eb3e65d39bdd3",
+          "sha256": "657936c5174a61549ef7486acbc03f16a73b895ff9986b4e9c4c338d3a5209ac",
+          "sha1": "5bbac0351c7a33ff34a6b3ec9e091addfd2ea662",
+          "md5": "02f6a63a8a74219b8fb168a879ce8bce"
+        }
+      ]
+    }
+  ]
+}

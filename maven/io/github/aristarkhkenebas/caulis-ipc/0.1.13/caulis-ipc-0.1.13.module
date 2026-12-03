@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-ipc",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.protobuf",
+          "module": "protobuf-javalite",
+          "version": {
+            "requires": "4.36.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-ipc-0.1.13.jar",
+          "url": "caulis-ipc-0.1.13.jar",
+          "size": 177587,
+          "sha512": "cebe2f917e5c802028502bd3ca06df03525afa7f7443a09d18563817d30f27429d080da4446558cff96bcbd89979981a6885c2e548dbc3147bdf97324a8e3951",
+          "sha256": "1795acd5e07c5216e8a7e5ae0b6fbc89e168e6449648f2ca017288db98bf7714",
+          "sha1": "6fc170ff2b5ad9b613852fcc4e82ea08f0a69a83",
+          "md5": "79d9970701bf1f8171106c126ed4bae6"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.protobuf",
+          "module": "protobuf-javalite",
+          "version": {
+            "requires": "4.36.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-ipc-0.1.13.jar",
+          "url": "caulis-ipc-0.1.13.jar",
+          "size": 177587,
+          "sha512": "cebe2f917e5c802028502bd3ca06df03525afa7f7443a09d18563817d30f27429d080da4446558cff96bcbd89979981a6885c2e548dbc3147bdf97324a8e3951",
+          "sha256": "1795acd5e07c5216e8a7e5ae0b6fbc89e168e6449648f2ca017288db98bf7714",
+          "sha1": "6fc170ff2b5ad9b613852fcc4e82ea08f0a69a83",
+          "md5": "79d9970701bf1f8171106c126ed4bae6"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-ipc-0.1.13-sources.jar",
+          "url": "caulis-ipc-0.1.13-sources.jar",
+          "size": 97392,
+          "sha512": "b5c402578055e47f76b2da34edea8d1a02ed66c571e43e8ea35ee68b2904a82d426e6747f111e8f536ad725f2cb448b7bd3eda97a3a5c72d90114724589a522b",
+          "sha256": "85f94f85147eadb92324c66b21ba5ef825ee2c2c98e4cc84fa29b3da567b44f6",
+          "sha1": "ee31cb865158b81604fff1b4e39f5b84aac4b908",
+          "md5": "11122c93f3a3ac50a946863767b6cf65"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-xwayland",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-core",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-xwayland-0.1.13.jar",
+          "url": "caulis-xwayland-0.1.13.jar",
+          "size": 336156,
+          "sha512": "8b6cc4f7b96fe4c2c5974f06e90386e3addf5e3cf439ca79321226ea9e6a738b178afd0ea328b7e3867f1b7866d144122b301604a8aed557929398cd0a2d49a7",
+          "sha256": "684c29bab6c3e8fb4e7ac8495613c91784a2616f6e2561271b4f01aae4945c84",
+          "sha1": "5d1e83b6102eab5f3fcf9414d3a7988fb593a19b",
+          "md5": "28283d0717f161d63d7b8508d2e0fe81"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-core",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-xwayland-0.1.13.jar",
+          "url": "caulis-xwayland-0.1.13.jar",
+          "size": 336156,
+          "sha512": "8b6cc4f7b96fe4c2c5974f06e90386e3addf5e3cf439ca79321226ea9e6a738b178afd0ea328b7e3867f1b7866d144122b301604a8aed557929398cd0a2d49a7",
+          "sha256": "684c29bab6c3e8fb4e7ac8495613c91784a2616f6e2561271b4f01aae4945c84",
+          "sha1": "5d1e83b6102eab5f3fcf9414d3a7988fb593a19b",
+          "md5": "28283d0717f161d63d7b8508d2e0fe81"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-xwayland-0.1.13-sources.jar",
+          "url": "caulis-xwayland-0.1.13-sources.jar",
+          "size": 129073,
+          "sha512": "158fad1da1e7c463f93fcac7de44a847f656759eda5a5b315627525adff773d30fd61380cef504740474b7f248b5041c9baebc85383317236ac57e6d7a9ba684",
+          "sha256": "6820ff165198fa76d0c4b3ce7a37a1ba6a746887f67fd68d367c431523943807",
+          "sha1": "62626f85985a3d2089952baa891cf213c94f1067",
+          "md5": "6784b61e490b290c041d5937c28ae894"
+        }
+      ]
+    }
+  ]
+}

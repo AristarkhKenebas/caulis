@@ -1,0 +1,158 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-libinput",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-input",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-session",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-native",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-log",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-libinput-0.1.13.jar",
+          "url": "caulis-libinput-0.1.13.jar",
+          "size": 78343,
+          "sha512": "4f89e34fdca19c50fec6440f187214537ef846fc114075c33dc0b56f5ba1abbe87812411eee9b2a8d3222fcf138f953be8bf77ff321a408e91888c8bf2d9c31e",
+          "sha256": "12a9dc33596969060d90da0d2a39c6f9169b8c8fc44af0af0e6728c10a19bc03",
+          "sha1": "f9dee9a9017ed5efb208eef43e17e45f5b7ff2c1",
+          "md5": "06a9071002a926a6526f47785ae3e55a"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-input",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-session",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-native",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-log",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-libinput-0.1.13.jar",
+          "url": "caulis-libinput-0.1.13.jar",
+          "size": 78343,
+          "sha512": "4f89e34fdca19c50fec6440f187214537ef846fc114075c33dc0b56f5ba1abbe87812411eee9b2a8d3222fcf138f953be8bf77ff321a408e91888c8bf2d9c31e",
+          "sha256": "12a9dc33596969060d90da0d2a39c6f9169b8c8fc44af0af0e6728c10a19bc03",
+          "sha1": "f9dee9a9017ed5efb208eef43e17e45f5b7ff2c1",
+          "md5": "06a9071002a926a6526f47785ae3e55a"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-libinput-0.1.13-sources.jar",
+          "url": "caulis-libinput-0.1.13-sources.jar",
+          "size": 24127,
+          "sha512": "389e5e63dbf747b649b1658a5399199f2774a455310aa2e176a4325e36800a749d3ba0a77e852f6451261728713dc4ad4091503779f2478f028be101134380ea",
+          "sha256": "9b1e0d83495a5c8c3d264d10d59bf7092c08a3e64a6b9b1fa162eb70595151b1",
+          "sha1": "7333b4e79b2a1277341a0be18610960db131d060",
+          "md5": "60dab67654e405b3230710dec0ac15bd"
+        }
+      ]
+    }
+  ]
+}

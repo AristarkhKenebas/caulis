@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-dbus",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-native",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-dbus-0.1.13.jar",
+          "url": "caulis-dbus-0.1.13.jar",
+          "size": 62717,
+          "sha512": "4b95594a27dec6d011bd3b2c789a03d650bb5dfaf21fcf4047d3dbe33c69b73c9ee38c26e50f74fd471d81b3ffc77cfc2ce0c677bfa2fd12d8127c4e42e4ab37",
+          "sha256": "b35dbbf411cf809ddecf79d2092480517b9188d925c641138c0206a9763d4fc4",
+          "sha1": "c4e105e66aab3af235565f0aa4734eb735d60be9",
+          "md5": "4f1c6dfb442563b8d111b96cd0b78535"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-native",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-dbus-0.1.13.jar",
+          "url": "caulis-dbus-0.1.13.jar",
+          "size": 62717,
+          "sha512": "4b95594a27dec6d011bd3b2c789a03d650bb5dfaf21fcf4047d3dbe33c69b73c9ee38c26e50f74fd471d81b3ffc77cfc2ce0c677bfa2fd12d8127c4e42e4ab37",
+          "sha256": "b35dbbf411cf809ddecf79d2092480517b9188d925c641138c0206a9763d4fc4",
+          "sha1": "c4e105e66aab3af235565f0aa4734eb735d60be9",
+          "md5": "4f1c6dfb442563b8d111b96cd0b78535"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-dbus-0.1.13-sources.jar",
+          "url": "caulis-dbus-0.1.13-sources.jar",
+          "size": 20718,
+          "sha512": "18e2b1f98ef6093d724e0367ad0dbbab593adfe6102049a2e2ed7039151b43a166a66d88ae37cefead19bc9b5a9d9bb8ed4c919edec6a6c01d179526caeba87e",
+          "sha256": "e6d51af876d77ead6e9786510c926385df2071be8a4e523a3fbafdee8b5c9587",
+          "sha1": "8eb9c919d7b760b04896352c57390c982ae55407",
+          "md5": "d6a5031b220965d80245eea966215aac"
+        }
+      ]
+    }
+  ]
+}

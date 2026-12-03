@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-tiling",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-geometry",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-tiling-0.1.13.jar",
+          "url": "caulis-tiling-0.1.13.jar",
+          "size": 144730,
+          "sha512": "469f24c2868ae121bfb3a05e6bf7bab3e4138339cd18c07001ff361c08aa3cf1e7fcce30fee4049b265f34d1a66cadef9ecdf3829b681003352589f2d3d80407",
+          "sha256": "bc3d11d45a54b8d2199f9501ae0808dceb733482d356b2d81598a20665439b77",
+          "sha1": "f63addc1c8077063d3dcef3436bae82a1615cbe7",
+          "md5": "6e0a6caab22a9ef00b8b0981d7afb2ca"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-geometry",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-tiling-0.1.13.jar",
+          "url": "caulis-tiling-0.1.13.jar",
+          "size": 144730,
+          "sha512": "469f24c2868ae121bfb3a05e6bf7bab3e4138339cd18c07001ff361c08aa3cf1e7fcce30fee4049b265f34d1a66cadef9ecdf3829b681003352589f2d3d80407",
+          "sha256": "bc3d11d45a54b8d2199f9501ae0808dceb733482d356b2d81598a20665439b77",
+          "sha1": "f63addc1c8077063d3dcef3436bae82a1615cbe7",
+          "md5": "6e0a6caab22a9ef00b8b0981d7afb2ca"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-tiling-0.1.13-sources.jar",
+          "url": "caulis-tiling-0.1.13-sources.jar",
+          "size": 31327,
+          "sha512": "86f637d6f1b76bd084cd922017e179af5d00a60d5eb2bac9824b2795a44c3bfdf5620b5435fbaf89c22fde1b1169e234a004a2cb35fff8ad87ad3fe5d5ffaa5a",
+          "sha256": "816addd575d433cb348a5aa72f09e8788c2e23df7fc47c227b8467ee1ff3bed8",
+          "sha1": "28d6a212114a3c6bd1875cef0113a357b27c0a5c",
+          "md5": "d2ae391607000e4ef25666059a0bd431"
+        }
+      ]
+    }
+  ]
+}

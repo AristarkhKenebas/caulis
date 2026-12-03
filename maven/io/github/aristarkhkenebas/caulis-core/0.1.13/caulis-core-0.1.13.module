@@ -1,0 +1,214 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-core",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-dbus",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-libinput",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-session",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-input",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-cursor",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-protocol",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-render",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-tiling",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-core-0.1.13.jar",
+          "url": "caulis-core-0.1.13.jar",
+          "size": 1721355,
+          "sha512": "5ee5e781a5d7bf1f1524f31eab8f9dcf5792bc62a7825e4a832648a0eb7860caae0ccaaf6b8c0b33a9c467f89bba82a1a815dd3bcb2c771d46ec456d36538d0d",
+          "sha256": "fe24c9219712868fb78bccce4f2b89ab58cbc466edefb180c3e7ac3eeb873197",
+          "sha1": "c239216fcbeacca22f500e8280ca3e0806a423af",
+          "md5": "75caab25aa36a1a66f6b52a90bd99f80"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-dbus",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-libinput",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-session",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-input",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-cursor",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-protocol",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-render",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-tiling",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-core-0.1.13.jar",
+          "url": "caulis-core-0.1.13.jar",
+          "size": 1721355,
+          "sha512": "5ee5e781a5d7bf1f1524f31eab8f9dcf5792bc62a7825e4a832648a0eb7860caae0ccaaf6b8c0b33a9c467f89bba82a1a815dd3bcb2c771d46ec456d36538d0d",
+          "sha256": "fe24c9219712868fb78bccce4f2b89ab58cbc466edefb180c3e7ac3eeb873197",
+          "sha1": "c239216fcbeacca22f500e8280ca3e0806a423af",
+          "md5": "75caab25aa36a1a66f6b52a90bd99f80"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-core-0.1.13-sources.jar",
+          "url": "caulis-core-0.1.13-sources.jar",
+          "size": 407274,
+          "sha512": "aa76f56d2d271a80bc24370c65b4e00cb8c14f52a95c3dd28f951cd4a7ff12d54455b470405337dd292a1d9930fb1444e07d079df6d6c08f488ef788bcbb6fb6",
+          "sha256": "a2c346bd311ee453fd7e4d9d35445b9a55509f3ce4623f0c28ae11a0d3b902fe",
+          "sha1": "4bae0161a0a10a1441010dfb7d1a991ac33cac40",
+          "md5": "a58511a7cbc13c516e9f49ed616c793f"
+        }
+      ]
+    }
+  ]
+}

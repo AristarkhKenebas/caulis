@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aristarkhkenebas",
+    "module": "caulis-input",
+    "version": "0.1.13",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-log",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-geometry",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-input-0.1.13.jar",
+          "url": "caulis-input-0.1.13.jar",
+          "size": 57291,
+          "sha512": "66d1ff6bedc63767cbf384dddf7adf3a5e59bf38f2d9d089a64154f67dd98f09b0630b65e5db960860d6c935d0e9c5a529e87dc5b9255565bc78a35c0b29869f",
+          "sha256": "eea6cac0b5f48c85360d0647f90d3a7eb533aa160f5a49cae1f217f384991024",
+          "sha1": "276680312ea1829f3dfd27b77e6dfaa40c1053d6",
+          "md5": "0f45a67faeb2247deaa4723f338dfe38"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 26,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-log",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "io.github.aristarkhkenebas",
+          "module": "caulis-geometry",
+          "version": {
+            "requires": "0.1.13"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "caulis-input-0.1.13.jar",
+          "url": "caulis-input-0.1.13.jar",
+          "size": 57291,
+          "sha512": "66d1ff6bedc63767cbf384dddf7adf3a5e59bf38f2d9d089a64154f67dd98f09b0630b65e5db960860d6c935d0e9c5a529e87dc5b9255565bc78a35c0b29869f",
+          "sha256": "eea6cac0b5f48c85360d0647f90d3a7eb533aa160f5a49cae1f217f384991024",
+          "sha1": "276680312ea1829f3dfd27b77e6dfaa40c1053d6",
+          "md5": "0f45a67faeb2247deaa4723f338dfe38"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "caulis-input-0.1.13-sources.jar",
+          "url": "caulis-input-0.1.13-sources.jar",
+          "size": 15356,
+          "sha512": "209f184ba2cc094ee05cfbf7802b128e0ef3e98c539133f7f4ca3b86b792e9b1533025abfb8a1040223a1b0ae035e72651fc09db3b085f9a82bcd52340f8604a",
+          "sha256": "ee7be7aaf55a61976b39a418dae28cc3e241894dcdb725e3e13924c36539f4e3",
+          "sha1": "f4ea071ed12d1ab7fe7bc828833bbe347ed0157d",
+          "md5": "9cfd1a92c57debde6ed802e9ff0595ca"
+        }
+      ]
+    }
+  ]
+}
