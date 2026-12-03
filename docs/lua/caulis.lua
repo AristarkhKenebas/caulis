@@ -877,8 +877,8 @@
 
 ---@class caulis.Settings.permissions.rules
 ---@field program? string the program's path ("/usr/bin/grim") or name ("grim"), a regular expression
----@field feature? "screencopy"|"window-list"|"clipboard"|"panels"|"lock"|"monitors"|"gamma" what it wants
----@field mode? "allow"|"ask"|"deny" allow, ask (screencopy only) or deny
+---@field feature? "screencopy"|"window-list"|"clipboard"|"panels"|"lock"|"monitors"|"gamma"|"virtual-keyboard" what it wants
+---@field mode? "allow"|"ask"|"deny" allow, ask (screencopy and virtual-keyboard only) or deny
 
 ---@class caulis.Settings.xwaylandRestart
 ---@field millis? integer wait after a failed start (doubled each time)

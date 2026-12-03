@@ -1455,7 +1455,7 @@ bindingsUseFirstLatinLayout = true            // Super+D follows the layout; on 
 windowListPrograms = mutableSetOf("waybar")   // only these see the window list (default: privileged programs)
 permissions {                                 // as Hyprland's permissions: by the program's path or name (regular expressions)
     rule("/usr/bin/grim", "screencopy", "allow")  // features: screencopy, window-list, clipboard, panels, lock, monitors, gamma, virtual-keyboard
-    rule("wf-recorder", "screencopy", "ask")       // ask (screencopy only): its pictures wait for askPermission's answer
+    rule("wf-recorder", "screencopy", "ask")       // ask (screencopy and virtual-keyboard only): its pictures wait for askPermission's answer
     default("clipboard", "deny")                   // no rule for a program: this (none: privilegedClients decides)
 }
 askPermission = { question -> question.answer(PermissionAnswer.ALLOW_WHILE_RUNNING) }   // show a card; default: no one to ask, so no

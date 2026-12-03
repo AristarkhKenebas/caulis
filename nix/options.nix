@@ -791,7 +791,7 @@ let
       "rules" = lib.mkOption { type = lib.types.nullOr (lib.types.listOf (lib.types.submodule { options = {
         "program" = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "the program's path (\"/usr/bin/grim\") or name (\"grim\"), a regular expression"; };
         "feature" = lib.mkOption { type = lib.types.nullOr (lib.types.enum [ "screencopy" "window-list" "clipboard" "panels" "lock" "monitors" "gamma" "virtual-keyboard" ]); default = null; description = "what it wants"; };
-        "mode" = lib.mkOption { type = lib.types.nullOr (lib.types.enum [ "allow" "ask" "deny" ]); default = null; description = "allow, ask (screencopy only) or deny"; };
+        "mode" = lib.mkOption { type = lib.types.nullOr (lib.types.enum [ "allow" "ask" "deny" ]); default = null; description = "allow, ask (screencopy and virtual-keyboard only) or deny"; };
       }; })); default = null; description = "the rules, the first that matches decides"; };
       "defaults" = lib.mkOption { type = lib.types.nullOr (lib.types.attrsOf (lib.types.enum [ "allow" "ask" "deny" ])); default = null; description = "what a feature gets when no rule matches (default: the privileged rule)"; };
     }; }); default = null; description = "which programs may take pictures of the screen, see the window list, read the clipboard, show panels, lock, arrange monitors (as Hyprland's permissions)"; };
