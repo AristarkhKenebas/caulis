@@ -61,7 +61,7 @@ repositories {
     }
     google() // (only for caulis-compose's Compose)
 }
-dependencies { implementation("io.github.aristarkhkenebas:caulis-wm:0.1.12") }
+dependencies { implementation("io.github.aristarkhkenebas:caulis-wm:0.1.13") }
 ```
 
 See `examples/` (`minimal`, `minimal-java`, `custom-layout`, `window-rules`, `desktop`, `ipc`).
