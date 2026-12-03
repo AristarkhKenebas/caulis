@@ -101,13 +101,17 @@ class PluginManagerTest {
 
     @Test
     fun `no plugins at all leaves nothing running but the watch`() {
+        val before = watchdogs()
         val m = started(options(watch = true))
         Thread.sleep(100)
         pump { true }
         assertEquals(emptyList(), m.list())
         val names = Thread.getAllStackTraces().keys.filter { it.name.startsWith("caulis-plugin") }.map { it.name }
-        assertFalse("caulis-plugin-watchdog" in names, "$names")
+        assertTrue("caulis-plugin-watch" in names, "$names")
+        assertEquals(emptySet(), watchdogs() - before, "$names")
     }
+
+    private fun watchdogs(): Set<Thread> = Thread.getAllStackTraces().keys.filterTo(HashSet()) { it.name == "caulis-plugin-watchdog" }
 
     @Test
     fun `a throwing plugin is disabled with a notice, the rest goes on`() {
