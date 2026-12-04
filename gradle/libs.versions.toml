@@ -20,9 +20,9 @@ junit = "6.1.3"
 compose = "1.12.2"
 # Skia for Compose; the same version as Compose's own (its native part for Linux).
 skiko = "0.150.2"
-# Builds the API documentation website from the code comments. (2.2.0 calls the deprecated
-# Configuration.setVisible, a Gradle warning with --warning-mode all; fixed in Dokka after
-# 2.3.0-Beta: raise it once a release has the fix.)
+# Builds the API documentation website from the code comments. (2.2.0 and 2.3.0 call the
+# deprecated Configuration.setVisible: the "Deprecated Gradle features" line at the end of every
+# build. Fixed in Dokka after 2.3.0, Kotlin/dokka#4601: raise it to the first release with it.)
 dokka = "2.2.0"
 
 # jextract turns C headers into Java FFM bindings. It is only needed to regenerate
